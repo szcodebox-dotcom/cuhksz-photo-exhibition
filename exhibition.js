@@ -49,6 +49,30 @@ function filter(){const y=year.value,raw=query.value.trim().toLocaleLowerCase(),
 function showPhoto(i){if(!viewing.length)return;position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#view-panorama').hidden=p.id!=='a3d3f69c04f74c8df39d';$('#full').src=`archive/full/${p.id}.webp${p.id==='3e3b409ebaa91f8acc66'?'?v=rawclean21':p.id==='5ab543a840453d5cc986'?'?v=clean1':['09b227092cf73ba906eb','835efc0baf4390f18ad4','08ad067b2ab485bb5df8'].includes(p.id)?'?v=crop19':''}`;$('#full').alt=titleFor(p)+(p.year?' · '+p.year:'');$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);const description=descriptions[p.id];$('#viewer-description').hidden=!description;$('#viewer-description').textContent=description?description[english?1:0]:'';$('#viewer-file').textContent=copy('文件名：','Filename: ')+p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
 function addSlides(){const names=['2017.9.8港中大深圳建筑 (35 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg'];const selections=names.map(n=>data.find(x=>x.name===n)).filter(Boolean);if(!selections.length)return;const slides=$('#slides');for(const [i,p] of selections.entries()){const s=document.createElement('div');s.className='slide'+(!i?' active':'');s.style.backgroundImage=`url("archive/full/${p.id}.webp")`;slides.append(s)}$('#story-image').style.backgroundImage=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp")`;let index=0,paused=false;$('#pause').addEventListener('click',()=>{paused=!paused;$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'播放轮播 / Play slideshow':'暂停轮播 / Pause slideshow')});function count(){$('#slide-count').textContent=`${String(index+1).padStart(2,'0')} / ${String(selections.length).padStart(2,'0')}`}count();if(selections.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||paused)return;slides.children[index].classList.remove('active');index=(index+1)%selections.length;slides.children[index].classList.add('active');count()},8500)}
 const descriptions = {
+  "b102e3743800b241095d": ["两人各自在跑步机上奔跑，侧光落在脸上。", "Two people run side by side on treadmills, side light falling across their faces."],
+  "f16a5020803c4460ef63": ["玻璃立面与浅色墙体围出一片空地，远处停着一辆货车。", "A glass facade and pale wall frame an open space, with a truck parked in the distance."],
+  "ff059d1fed2823bf29b6": ["建筑模型中的楼宇、道路与绿地，勾勒出校园的轮廓。", "Buildings, roads and green spaces in a scale model trace the outline of a campus."],
+  "99f008278a0883d44ec4": ["楼宇沿着开阔的步道延伸，灯光在暮色中渐次亮起。", "Buildings line an open walkway as lights begin to glow in the gathering dusk."],
+  "d59b087119e947433324": ["从高处望去，楼群渐渐亮起，山影与城市铺向远方。", "Seen from above, the buildings begin to glow beneath the hills and distant city."],
+  "6f41a0cd4d5ae213f956": ["书架之前，几个人围坐在桌旁，各自伏案。", "In front of the bookshelves, people sit at tables, absorbed in their own work."],
+  "37c63575c35744d3cb2a": ["红色立柱与两侧书架交替排列，视线沿通道向内延伸。", "Red pillars punctuate rows of bookshelves, drawing the eye down the aisles."],
+  "ee2566a91ac3e31f193f": ["高高的书墙与白色楼梯交错，书籍填满整面墙。", "A white staircase crosses a towering wall of books."],
+  "fa5722ed001a4f0cec86": ["一双脚立在暖色光线里，影子沿地面伸展。", "Feet pause in warm light, their shadows stretching across the floor."],
+  "b77cb1a63cdf62030852": ["长桌旁几个人低头专注，窗光照亮安静的室内。", "At a long table, people work quietly in the light from the windows."],
+  "7d41049b16f8fad421b7": ["楼宇、云与晚霞落进水面，一道步行的人影经过。", "Buildings and evening clouds are reflected in the water as a figure walks past."],
+  "a6480b8bb768ab670b66": ["暮色包围楼宇，窗内灯光与路灯逐渐显现。", "Dusk settles around the buildings as windows and streetlights begin to glow."],
+  "4dc9c4b766680cddc472": ["阳光从楼旁低低照来，树影落在建筑与地面。", "Low sunlight reaches past the buildings, casting shadows across the ground."],
+  "30602c76b0261ca33562": ["细长的立面与开阔广场相对，云在建筑上方舒展。", "A long facade faces an open square beneath a broad sweep of clouds."],
+  "3bc0b0e25f49e7e04d24": ["俯视广场，成列的红灯笼与树影沿步道展开。", "Seen from above, red lanterns and long tree shadows line the plaza."],
+  "057188582b56cd2d0787": ["一支莲蓬立在前景，旁边的花蕾尚未开放。", "A lotus seedpod stands in the foreground beside an unopened bud."],
+  "779ad9f665505e0b4aab": ["暗绿的荷叶之间，水面上的叶缘泛起暖光。", "Among dark green leaves, the edges of water lilies catch warm light."],
+  "a7ad2cdd0cba7241bac1": ["栏杆沿路弯向远方，高楼与树木立在蓝天下。", "A railing follows the curve of the road towards trees and buildings under a blue sky."],
+  "fb221223d28f83a15557": ["树枝掩映建筑立面，墙上的字与竖直线条相映。", "Branches partly veil the facade, where lettering meets a pattern of vertical lines."],
+  "0c5f095b4ec2ddbc8ea9": ["浅色建筑围出庭院，窗格沿墙面整齐排列。", "Pale buildings enclose a courtyard, their windows arranged in even rows."],
+  "e0d410df390b66310523": ["从高处望去，楼群与林木相间，城市延伸到天际。", "From above, buildings and trees give way to a city stretching towards the horizon."],
+  "98f52e2308b051502bab": ["一片积水停在荷叶上，叶脉在水下隐约可见。", "A pool of water rests on a lotus leaf, its veins faintly visible beneath."],
+  "54913c2e94b93a605904": ["从高处俯看，一道人影站在建筑与树木之间。", "Looking down, a figure stands between a building and the trees."],
+  "84fc761fa65b7082e292": ["深色背景中，一滴水停在花瓣的纹理上。", "Against a dark background, a drop of water rests on the texture of a petal."],
   "8ed663ecf1c13cccba28": ["树林、建筑与远处的城市依次展开，塔吊横在其间。", "Woodland and buildings give way to the city, with cranes among them."],
   "cd14d0a3751c3a905114": ["粉色荷花从一片柔和的蓝绿中升起。", "A pink lotus rises against a soft blue-green background."],
   "e969b82e7b070d2ec1c7": ["建筑斜向伸出画面，树梢与白云从屋檐边缘显现。", "Tree branches and white clouds appear above the diagonal edge of a building."],
@@ -174,6 +198,30 @@ const descriptions = {
 "ed600dbe689613437399": ["三个人并肩站立，笑意各不相同。", "Three people stand side by side, each with a different smile."]
 };
 const titles={
+  "2014.11.29香港中文大拍摄 (295 - 299).jpg": ["并肩向前", "Side by Side"],
+  "2014.8.12香港中文大学（深圳） (14 - 57).jpg": ["楼间空地", "Between Two Buildings"],
+  "328A4332.jpg": ["尚在模型中的校园", "A Campus in Miniature"],
+  "2017.12.4港中大建筑 (22 - 55).jpg": ["暮色中的轴线", "An Axis at Dusk"],
+  "2017.12.8港中大 地拍航拍 夜 (18 - 62).jpg": ["山下灯初上", "First Lights Beneath the Hills"],
+  "2017.7.17港中大 图书馆自习 (24 - 62).jpg": ["书架前的午后", "Among Books and Screens"],
+  "BV8A1586.jpg": ["书架的纵深", "Aisles of Books"],
+  "IMG_7264.jpg": ["书墙向上", "A Wall of Books"],
+  "2019.11.19港中大下午 (55 - 83).jpg": ["走入光里", "Into the Light"],
+  "2019.12.7港中大图书馆 (48 - 140).jpg": ["窗边的桌", "A Table by the Windows"],
+  "2019.12.8港中大建筑 夕阳  (36 - 167).jpg": ["水面上的晚霞", "Evening Reflections"],
+  "2019.12.9港中大 上园 (197 - 280).jpg": ["路口渐暗", "At the Dimming Junction"],
+  "2019.12.9港中大 上园 (73 - 280).jpg": ["日光将落", "As the Sun Sinks"],
+  "2019.9.15港中大 建筑 (9 - 15).jpg": ["云下的立面", "Facade Beneath the Clouds"],
+  "2021.2.3港中大 建筑随拍 (31 - 77).jpg": ["长影与红灯笼", "Long Shadows, Red Lanterns"],
+  "2021.7.11 上午 港中大荷花 (142 - 196).jpg": ["莲蓬与新蕾", "Seedpod and Bud"],
+  "2021.7.11下午港中大荷花 (85 - 108).jpg": ["荷塘一隅", "A Corner of the Pond"],
+  "2023.11.21港中大上园建筑 (13 - 161).jpg": ["路向楼群", "The Road Towards the Buildings"],
+  "2023.4.27cuhksz碎片 (115 - 237).jpg": ["树影与字迹", "Letters Among the Branches"],
+  "2023.4.27cuhksz碎片 (33 - 237).jpg": ["围合的天空", "A Courtyard Open to the Sky"],
+  "DJI_0382.jpg": ["楼群与远城", "Buildings and the City Beyond"],
+  "DSC02220.jpg": ["叶上小池", "A Pool on a Leaf"],
+  "DSC03891.jpg": ["檐下身影", "A Figure Below"],
+  "DSC04661.jpg": ["花瓣上的水", "Water on a Petal"],
   "DJI_0913.jpg": ["城与山之间", "Between City and Hills"],
   "1K1A6263.jpg": ["一枝粉荷", "A Lotus in Pink"],
   "1K1A8686.jpg": ["檐边见云", "Clouds Above the Eaves"],
@@ -443,7 +491,7 @@ function openTheme(t,works){
   });
   dialog.showModal();dialog.scrollTop=0;
 }
-fetch('archive/manifest.json?v=20261218-31-visual-review').then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(list=>{if(!Array.isArray(list))throw Error('Invalid manifest');data=list;buildShortIds(data);$('#total').textContent=data.length.toLocaleString();const years=[...new Set(data.map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);for(const y of years){let o=document.createElement('option');o.value=y;o.textContent=y;year.append(o);const button=document.createElement('button');button.className='year-link';button.type='button';const label=document.createElement('strong');label.textContent=y;const number=document.createElement('span');number.textContent=String(data.filter(x=>x.year===y).length).padStart(3,'0')+' / PHOTOGRAPHS';button.append(label,number);button.addEventListener('click',()=>{year.value=y;query.value='';filter();$('#archive').scrollIntoView({behavior:'smooth'})});$('#year-links').append(button)}if(data.some(p=>!p.year)){const o=document.createElement('option');o.value='unknown';o.textContent=copy('年份待核实','Year unverified');year.append(o)}addSlides();buildThemes();filter()}).catch(err=>{$('#status').textContent=copy('作品清单暂时无法加载，请使用本地网页服务器打开。','Unable to load the archive. Open this site using a local web server.');more.hidden=true;console.error(err)});
+fetch('archive/manifest.json?v=20261218-32-visual-review').then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(list=>{if(!Array.isArray(list))throw Error('Invalid manifest');data=list;buildShortIds(data);$('#total').textContent=data.length.toLocaleString();const years=[...new Set(data.map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);for(const y of years){let o=document.createElement('option');o.value=y;o.textContent=y;year.append(o);const button=document.createElement('button');button.className='year-link';button.type='button';const label=document.createElement('strong');label.textContent=y;const number=document.createElement('span');number.textContent=String(data.filter(x=>x.year===y).length).padStart(3,'0')+' / PHOTOGRAPHS';button.append(label,number);button.addEventListener('click',()=>{year.value=y;query.value='';filter();$('#archive').scrollIntoView({behavior:'smooth'})});$('#year-links').append(button)}if(data.some(p=>!p.year)){const o=document.createElement('option');o.value='unknown';o.textContent=copy('年份待核实','Year unverified');year.append(o)}addSlides();buildThemes();filter()}).catch(err=>{$('#status').textContent=copy('作品清单暂时无法加载，请使用本地网页服务器打开。','Unable to load the archive. Open this site using a local web server.');more.hidden=true;console.error(err)});
 $('#page-prev').addEventListener('click',()=>goPage(Math.floor(start/batch)));$('#page-next').addEventListener('click',()=>goPage(Math.floor(shown/batch)+1));$('#page-go').addEventListener('click',()=>goPage(Number($('#page-number').value)));$('#page-number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goPage(Number(e.currentTarget.value))}});
 $('#copy-ref').addEventListener('click',async()=>{const p=viewing[position];if(!p)return;const v='ID '+p.id+'\n'+p.name;try{await navigator.clipboard.writeText(v);$('#copy-ref').textContent=copy('已复制','Copied')}catch(e){const el=document.createElement('textarea');el.value=v;viewer.append(el);el.select();const ok=document.execCommand('copy');el.remove();$('#copy-ref').textContent=ok?copy('已复制','Copied'):copy('请手动选择复制','Select text to copy')}});$('#chapter-close').addEventListener('click',()=>$('#chapter-dialog').close());$('#chapter-archive').addEventListener('click',()=>$('#chapter-dialog').close());year.addEventListener('change',filter);query.addEventListener('input',filter);more.addEventListener('click',renderMore);$('#language').addEventListener('click',()=>{english=!english;language()});$('#close').addEventListener('click',()=>viewer.close());$('#prev').addEventListener('click',()=>showPhoto(position-1));$('#next').addEventListener('click',()=>showPhoto(position+1));viewer.addEventListener('close',()=>{document.body.style.overflow='';if(lastFocus)lastFocus.focus()});viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showPhoto(position-1);if(e.key==='ArrowRight')showPhoto(position+1)});
 })();
