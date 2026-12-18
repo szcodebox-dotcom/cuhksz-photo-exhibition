@@ -2,14 +2,56 @@
 const $=s=>document.querySelector(s), grid=$('#grid'), year=$('#year'), query=$('#query'), more=$('#more'), viewer=$('#viewer');
 let data=[],filtered=[],viewing=[],shown=0,start=0,position=0,english=false,lastFocus=null;const batch=48;
 const copy=(zh,en)=>english?en:zh;
-function language(){document.documentElement.lang=english?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(e=>{const t=e.dataset[english?'en':'zh'];if(t.includes('<br>'))e.innerHTML=t;else e.textContent=t});$('#language').textContent=english?'中':'EN';$('#language').setAttribute('aria-label',english?'切换中文':'Switch to English');year.options[0].textContent=copy('全部年份 / All years','All years / 全部年份');const unknown=[...year.options].find(o=>o.value==='unknown');if(unknown)unknown.textContent=copy('年份待核实','Year unverified');if(data.length){filter();buildThemes()}if(viewer.open)showPhoto(position)}
-function refreshResult(){const pages=Math.max(1,Math.ceil(filtered.length/batch)),current=Math.floor(start/batch)+1;$('#result').textContent=copy(`显示 ${filtered.length?start+1:0}–${shown} / ${filtered.length} 幅`,`Showing ${filtered.length?start+1:0}–${shown} of ${filtered.length}`);more.hidden=shown>=filtered.length;$('#page-number').max=pages;$('#page-number').value=current;$('#page-total').textContent=copy(`/ ${pages} 组（每组 ${batch} 幅）`,`of ${pages} groups (${batch} per group)`);$('#page-prev').disabled=start===0;$('#page-next').disabled=shown>=filtered.length;$('#page-go').disabled=!filtered.length;$('#page-number').disabled=!filtered.length}
+function language(){document.documentElement.lang=english?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(e=>{const t=e.dataset[english?'en':'zh'];if(t.includes('<br>'))e.innerHTML=t;else e.textContent=t});$('#language').textContent=english?'中':'EN';$('#language').setAttribute('aria-label',english?'切换中文':'Switch to English');year.options[0].textContent=copy('全部年份 / All years','All years / 全部年份');const unknown=[...year.options].find(o=>o.value==='unknown');if(unknown)unknown.textContent=copy('年份待核实','Year unverified');if(data.length){
+  // Keep the loaded range, focused card and reading position while translating.
+  const savedStart=start,savedShown=shown,savedY=window.scrollY;
+  const oldCards=[...grid.querySelectorAll('.card')];
+  const anchorIndex=oldCards.findIndex(c=>{const r=c.getBoundingClientRect();return r.bottom>0 && r.top<window.innerHeight});
+  const anchorTop=anchorIndex<0?null:oldCards[anchorIndex].getBoundingClientRect().top;
+  const focusIndex=oldCards.indexOf(lastFocus);
+  filter();
+  if(savedStart){start=savedStart;shown=savedStart;grid.replaceChildren();renderMore()}
+  while(shown<Math.min(savedShown,filtered.length))renderMore();
+  const newCards=[...grid.querySelectorAll('.card')];
+  if(focusIndex>=0)lastFocus=newCards[focusIndex]||null;
+  if(anchorTop!==null && newCards[anchorIndex]){
+    const delta=newCards[anchorIndex].getBoundingClientRect().top-anchorTop;
+    if(Math.abs(delta)>0.5)window.scrollBy({top:delta,behavior:'instant'});
+  }else window.scrollTo({top:savedY,behavior:'instant'});
+  buildThemes()
+}if(viewer.open)showPhoto(position)}
+// A sentinel after the grid progressively extends the current filtered set.
+// Disconnect before appending so one observation cannot queue overlapping loads.
+const sentinel=$('#archive-sentinel');
+const autoAvailable='IntersectionObserver' in window;
+let archiveObserver=null, observeFrame=0;
+function scheduleArchiveObservation(){
+  if(!archiveObserver)return;
+  archiveObserver.disconnect();
+  cancelAnimationFrame(observeFrame);
+  if(shown>=filtered.length)return;
+  observeFrame=requestAnimationFrame(()=>archiveObserver.observe(sentinel));
+}
+if(autoAvailable){
+  archiveObserver=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting)||shown>=filtered.length)return;
+    archiveObserver.disconnect();
+    renderMore();
+  },{rootMargin:'350px 0px'});
+}
+function refreshResult(){const pages=Math.max(1,Math.ceil(filtered.length/batch)),current=Math.floor(start/batch)+1;$('#result').textContent=copy(`显示 ${filtered.length?start+1:0}–${shown} / ${filtered.length} 幅`,`Showing ${filtered.length?start+1:0}–${shown} of ${filtered.length}`);more.hidden=autoAvailable||shown>=filtered.length;scheduleArchiveObservation();$('#page-number').max=pages;$('#page-number').value=current;$('#page-total').textContent=copy(`/ ${pages} 组（每组 ${batch} 幅）`,`of ${pages} groups (${batch} per group)`);$('#page-prev').disabled=start===0;$('#page-next').disabled=shown>=filtered.length;$('#page-go').disabled=!filtered.length;$('#page-number').disabled=!filtered.length}
 function goPage(n){const pages=Math.max(1,Math.ceil(filtered.length/batch));n=Math.max(1,Math.min(pages,Number.isFinite(n)?Math.floor(n):1));start=(n-1)*batch;shown=start;grid.replaceChildren();renderMore();$('#archive').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 function renderMore(){const chunk=filtered.slice(shown,shown+batch);const fragment=document.createDocumentFragment();for(const item of chunk){const button=document.createElement('button');button.className='card';button.type='button';button.setAttribute('aria-label',titleFor(item)+(item.year?' · '+item.year:''));const frame=document.createElement('div');frame.className='card-image';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=`archive/thumb/${item.id}.webp`;frame.append(img);const meta=document.createElement('div');meta.className='card-meta';const name=document.createElement('span');name.className='card-name';name.textContent=titleFor(item);const y=document.createElement('span');y.textContent=item.year||'—';meta.append(name,y);button.append(frame,meta);button.addEventListener('click',()=>{lastFocus=button;viewing=filtered;showPhoto(viewing.indexOf(item));viewer.showModal();document.body.style.overflow='hidden'});fragment.append(button)}grid.append(fragment);shown+=chunk.length;refreshResult()}
-function filter(){const y=year.value,raw=query.value.trim().toLocaleLowerCase(),copied=raw.match(/^id\s+([a-f0-9]{20})/),q=copied?copied[1]:raw;filtered=data.filter(p=>(y==='all'||(y==='unknown'?!p.year:String(p.year)===y))&&(!q||p.id.toLocaleLowerCase().includes(q)||p.name.toLocaleLowerCase().includes(q)||(titles[p.name]||[]).some(t=>t.toLocaleLowerCase().includes(q))));grid.replaceChildren();shown=0;start=0;renderMore();$('#status').textContent=filtered.length?'':copy('没有找到符合条件的作品。','No photographs match your search.')}
-function showPhoto(i){if(!viewing.length)return;position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#full').src=`archive/full/${p.id}.webp`;$('#full').alt=p.name;$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);$('#viewer-file').textContent=titleFor(p)===p.name?'':p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
+const featuredIds=["3e95f2f35d6f89eaff6d","cc0e7f551f3814b9bdff","8304ad8e79c1e0cc5179","1d2e4b9b195e67b5ae88","7281c682a8d488c3debb","ed179413f9e82153e895","2fa2f726647ea2221d3a","9d9bb007d679067ff5ec","de3e51c70054ce1f0cd1","403700e52bfa030a0bec","b9c159dfc930bbf7dd5c","bd067688d98b9ea44edb","02c2e520c44bf73149f0","74a73d5be83f4708fb5e","3a25aef83da4444a2409","dc78a7cdd9af7b8abea5","67442937f2ce4598e33e","5b157ba62181032ebf66","f1f0072d38b8d368513f"];
+function filter(){const y=year.value,raw=query.value.trim().toLocaleLowerCase(),copied=raw.match(/^id\s+([a-f0-9]{20})/),q=copied?copied[1]:raw;filtered=data.filter(p=>(y==='all'||(y==='unknown'?!p.year:String(p.year)===y))&&(!q||p.id.toLocaleLowerCase().includes(q)||p.name.toLocaleLowerCase().includes(q)||(titles[p.name]||[]).some(t=>t.toLocaleLowerCase().includes(q))));if(y==='all'&&!q){const rank=new Map(featuredIds.map((id,i)=>[id,i]));filtered.sort((a,b)=>(rank.get(a.id)??9999)-(rank.get(b.id)??9999))}$('#archive-order').hidden=(y!=='all'||!!q);grid.replaceChildren();shown=0;start=0;renderMore();$('#status').textContent=filtered.length?'':copy('没有找到符合条件的作品。','No photographs match your search.')}
+function showPhoto(i){if(!viewing.length)return;position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#full').src=`archive/full/${p.id}.webp`;$('#full').alt=titleFor(p)+(p.year?' · '+p.year:'');$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);$('#viewer-file').textContent=titleFor(p)===p.name?'':p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
 function addSlides(){const names=['2017.9.8港中大深圳建筑 (34 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg'];const selections=names.map(n=>data.find(x=>x.name===n)).filter(Boolean);if(!selections.length)return;const slides=$('#slides');for(const [i,p] of selections.entries()){const s=document.createElement('div');s.className='slide'+(!i?' active':'');s.style.backgroundImage=`url("archive/full/${p.id}.webp")`;slides.append(s)}$('#story-image').style.backgroundImage=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp")`;let index=0,paused=false;$('#pause').addEventListener('click',()=>{paused=!paused;$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'播放轮播 / Play slideshow':'暂停轮播 / Pause slideshow')});function count(){$('#slide-count').textContent=`${String(index+1).padStart(2,'0')} / ${String(selections.length).padStart(2,'0')}`}count();if(selections.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||paused)return;slides.children[index].classList.remove('active');index=(index+1)%selections.length;slides.children[index].classList.add('active');count()},8500)}
 const titles={
+ '2016.11.19港中大首届毕业典礼 (132 - 216).jpg':['掌声之间','Between Applause'],
+ '2015.1.16香港中文大学（深圳）  (4 - 26).jpg':['光里的行路人','Crossing the Light'],
+ '2019.10.1港中大升国旗 (24 - 101).jpg':['凝望','A Steady Gaze'],
+ '1K1A9406.jpg':['夜色中的窗','Windows After Dark'],
+ '2023.11.21港中大上园建筑 (141 - 161).jpg':['弧线之间','Lines in Repetition'],
  "1K1A0298-编辑.jpg":["建筑与晚霞", "Architecture at Sunset"],
  "DJI_0385-编辑.jpg":["跑道上的长影", "Long Shadows on the Track"],
  "2014.10.16香港中文大学（深圳） (44 - 52).jpg":["桌边的日光", "Sunlight at the Table"],
@@ -56,6 +98,7 @@ const themes=[
       "2016.5.15港中大 全景 (13 - 38).jpg",
       "1K1A0298-编辑.jpg",
       "2017.12.8港中大 地拍航拍 夜 (35 - 62).jpg",
+      "1K1A9406.jpg",
       "2021.2.3港中大 建筑随拍 (44 - 77).jpg",
       "2019.12.8港中大建筑 夕阳  (105 - 167).jpg",
       "2019.12.8港中大建筑 夕阳  (143 - 167).jpg"
@@ -93,6 +136,7 @@ const themes=[
       "DJI_0385-编辑.jpg",
       "1K1A9324.jpg",
       "2021.2.3港中大 建筑随拍 (41 - 77).jpg",
+      "2023.11.21港中大上园建筑 (141 - 161).jpg",
       "2023.11.21港中大上园建筑 (148 - 161).jpg",
       "2017.12.4港中大建筑 (46 - 55).jpg"
     ]
@@ -103,14 +147,43 @@ const themes=[
     "intro": "在光里相聚，在欢笑中同行：校园的温度，藏在人与人的瞬间。",
     "introEn": "Gathered in the light, sharing a smile: the warmth of a campus lives in moments together.",
     "names": [
-      "2016.11.19港中大首届毕业典礼 (151 - 216).jpg",
-      "2014.10.16香港中文大学（深圳） (44 - 52).jpg"
+      "2016.11.19港中大首届毕业典礼 (132 - 216).jpg",
+      "2015.1.16香港中文大学（深圳）  (4 - 26).jpg",
+      "2019.10.1港中大升国旗 (24 - 101).jpg",
+      "2016.11.19港中大首届毕业典礼 (151 - 216).jpg"
     ]
   }
 ];
 function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const works=t.names.map(n=>data.find(p=>p.name===n)).filter(Boolean);if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';img.style.backgroundImage=`url("archive/full/${works[0].id}.webp")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / '+t.en.toUpperCase();const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('进入观看路径','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
-function openTheme(t,works){$('#chapter-kicker').textContent=copy('PHOTOGRAPHIC NOTES / 观看路径','PHOTOGRAPHIC NOTES / WAYS OF SEEING');$('#chapter-title').textContent=copy(t.zh,t.en);$('#chapter-intro').textContent=copy(t.intro,t.introEn);const container=$('#chapter-images');container.replaceChildren();works.forEach((p,i)=>{const b=document.createElement('button');b.className='chapter-image';const im=document.createElement('img');im.src=`archive/full/${p.id}.webp`;im.alt=p.name;im.loading='lazy';const caption=document.createElement('span');caption.textContent=titleFor(p)+' · '+(p.year||copy('年份待核实','Year unverified'))+' · ID '+p.id;b.append(im,caption);b.addEventListener('click',()=>{lastFocus=b;viewing=works;showPhoto(i);$('#viewer').showModal();document.body.style.overflow='hidden'});container.append(b)});$('#chapter-dialog').showModal()}
-fetch('archive/manifest.json').then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(list=>{if(!Array.isArray(list))throw Error('Invalid manifest');data=list;$('#total').textContent=data.length.toLocaleString();const years=[...new Set(data.map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);for(const y of years){let o=document.createElement('option');o.value=y;o.textContent=y;year.append(o);const button=document.createElement('button');button.className='year-link';button.type='button';const label=document.createElement('strong');label.textContent=y;const number=document.createElement('span');number.textContent=String(data.filter(x=>x.year===y).length).padStart(3,'0')+' / PHOTOGRAPHS';button.append(label,number);button.addEventListener('click',()=>{year.value=y;query.value='';filter();$('#archive').scrollIntoView({behavior:'smooth'})});$('#year-links').append(button)}if(data.some(p=>!p.year)){const o=document.createElement('option');o.value='unknown';o.textContent='年份待核实';year.append(o)}addSlides();buildThemes();filter()}).catch(err=>{$('#status').textContent=copy('作品清单暂时无法加载，请使用本地网页服务器打开。','Unable to load the archive. Open this site using a local web server.');more.hidden=true;console.error(err)});
+function chapterLayouts(works){
+  // Pair consecutive works only when their orientations and proportions are compatible.
+  const layouts=works.map(()=>null);if(!works.length)return layouts;layouts[0]='hero';
+  let solo=0;
+  for(let i=1;i<works.length;){
+    const a=works[i],b=works[i+1],ra=a.width/a.height,rb=b&&b.width/b.height;
+    if(b&&Number.isFinite(ra)&&Number.isFinite(rb)&&(ra>=1)===(rb>=1)&&Math.max(ra,rb)/Math.min(ra,rb)<1.4){layouts[i]=layouts[i+1]='pair';i+=2}
+    else{layouts[i]=solo++%2?'solo-right':'solo-left';i++}
+  }
+  return layouts;
+}
+function openTheme(t,works){
+  const dialog=$('#chapter-dialog');
+  $('#chapter-kicker').textContent=copy('PHOTOGRAPHIC NOTES / 观看路径','PHOTOGRAPHIC NOTES / WAYS OF SEEING');
+  $('#chapter-title').textContent=copy(t.zh,t.en);$('#chapter-intro').textContent=copy(t.intro,t.introEn);
+  const container=$('#chapter-images');container.replaceChildren();const layouts=chapterLayouts(works);
+  works.forEach((p,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='chapter-image chapter-image--'+layouts[i];
+    const im=document.createElement('img');im.src=`archive/full/${p.id}.webp`;im.alt='';im.loading=i?'lazy':'eager';im.decoding='async';
+    if(p.width&&p.height){im.width=p.width;im.height=p.height}
+    const caption=document.createElement('span');caption.className='chapter-caption';
+    const name=document.createElement('span');name.textContent=titleFor(p);
+    const date=document.createElement('span');date.textContent=p.year||copy('年份待核实','Year unverified');caption.append(name,date);
+    b.setAttribute('aria-label',titleFor(p)+' · '+date.textContent+copy('，查看大图',' — view photograph'));
+    b.append(im,caption);b.addEventListener('click',()=>{lastFocus=b;viewing=works;showPhoto(i);viewer.showModal();document.body.style.overflow='hidden'});container.append(b)
+  });
+  dialog.showModal();dialog.scrollTop=0;
+}
+fetch('archive/manifest.json?v=20261218-12').then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(list=>{if(!Array.isArray(list))throw Error('Invalid manifest');data=list;$('#total').textContent=data.length.toLocaleString();const years=[...new Set(data.map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);for(const y of years){let o=document.createElement('option');o.value=y;o.textContent=y;year.append(o);const button=document.createElement('button');button.className='year-link';button.type='button';const label=document.createElement('strong');label.textContent=y;const number=document.createElement('span');number.textContent=String(data.filter(x=>x.year===y).length).padStart(3,'0')+' / PHOTOGRAPHS';button.append(label,number);button.addEventListener('click',()=>{year.value=y;query.value='';filter();$('#archive').scrollIntoView({behavior:'smooth'})});$('#year-links').append(button)}if(data.some(p=>!p.year)){const o=document.createElement('option');o.value='unknown';o.textContent='年份待核实';year.append(o)}addSlides();buildThemes();filter()}).catch(err=>{$('#status').textContent=copy('作品清单暂时无法加载，请使用本地网页服务器打开。','Unable to load the archive. Open this site using a local web server.');more.hidden=true;console.error(err)});
 $('#page-prev').addEventListener('click',()=>goPage(Math.floor(start/batch)));$('#page-next').addEventListener('click',()=>goPage(Math.floor(shown/batch)+1));$('#page-go').addEventListener('click',()=>goPage(Number($('#page-number').value)));$('#page-number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goPage(Number(e.currentTarget.value))}});
 $('#copy-ref').addEventListener('click',async()=>{const p=viewing[position];if(!p)return;const v='ID '+p.id+'\n'+p.name;try{await navigator.clipboard.writeText(v);$('#copy-ref').textContent=copy('已复制','Copied')}catch(e){const el=document.createElement('textarea');el.value=v;viewer.append(el);el.select();const ok=document.execCommand('copy');el.remove();$('#copy-ref').textContent=ok?copy('已复制','Copied'):copy('请手动选择复制','Select text to copy')}});$('#chapter-close').addEventListener('click',()=>$('#chapter-dialog').close());$('#chapter-archive').addEventListener('click',()=>$('#chapter-dialog').close());year.addEventListener('change',filter);query.addEventListener('input',filter);more.addEventListener('click',renderMore);$('#language').addEventListener('click',()=>{english=!english;language()});$('#close').addEventListener('click',()=>viewer.close());$('#prev').addEventListener('click',()=>showPhoto(position-1));$('#next').addEventListener('click',()=>showPhoto(position+1));viewer.addEventListener('close',()=>{document.body.style.overflow='';if(lastFocus)lastFocus.focus()});viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showPhoto(position-1);if(e.key==='ArrowRight')showPhoto(position+1)});
 })();

@@ -16,3 +16,36 @@
 dialog#viewer[open]{grid-template-rows:70px minmax(0,1fr) auto}.viewer-foot{gap:20px;min-height:92px;padding-block:12px}.viewer-details{min-width:0;display:flex;flex-direction:column;gap:5px}.viewer-details strong{font-size:16px;font-weight:500}.viewer-details span{font-size:11px;overflow-wrap:anywhere;color:#cabfc9}.viewer-actions{display:flex;align-items:center;gap:18px;flex-shrink:0}.viewer-actions button{padding:8px 12px;color:#e4d8e0;background:none;border:1px solid #bda9b7;font-size:11px}@media(max-width:700px){dialog#viewer[open]{grid-template-rows:55px minmax(0,1fr) auto}.viewer-foot{min-height:115px;align-items:start;gap:8px}.viewer-details strong{font-size:14px}.viewer-details span{font-size:10px}.viewer-actions{flex-direction:column;align-items:end;gap:7px}.viewer-actions button{font-size:10px;padding:7px}}
 
 .archive-pages{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:55px;color:var(--ink);font-size:12px}.archive-pages label{display:flex;align-items:center;gap:8px}.archive-pages input{width:4.5em;min-height:44px;padding:6px;border:1px solid #b9aab0;background:transparent;color:inherit}.archive-pages button{min-height:44px;padding:8px 14px;background:transparent;color:inherit;border:1px solid #b9aab0}.archive-pages button:disabled{opacity:.4;cursor:default}.archive-pages+ .more-wrap{margin-top:24px}
+
+/* Editorial chapter layout: display whole photographs at their natural proportions. */
+.chapter-images{grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(36px,5vw,78px) clamp(16px,2.5vw,34px);align-items:start}
+.chapter-image,.chapter-image:first-child{grid-column:span 6;min-width:0;display:flex;flex-direction:column;align-items:center}
+.chapter-image--hero,.chapter-image--hero:first-child{grid-column:1/-1}
+.chapter-image--solo-left{grid-column:1/9}
+.chapter-image--solo-right{grid-column:5/13}
+.chapter-image img{width:auto;height:auto;max-width:100%;max-height:80svh;object-fit:contain;background:none}
+.chapter-image .chapter-caption{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid #d8cbd0;font-size:12px;line-height:1.65;color:#786b75}
+.chapter-caption span{display:block;margin:0;font:inherit;overflow-wrap:anywhere}.chapter-caption span:last-child{flex:none;font-family:var(--latin);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.chapter-image:focus-visible{outline:2px solid var(--gold);outline-offset:8px}
+@media (min-width:701px) and (max-width:900px){.theme-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:45px 22px}.theme-card:nth-child(n){grid-column:auto;padding-top:0}.chapter-inner{padding-inline:5vw}.chapter-images{gap:42px 20px}.chapter-image--solo-left{grid-column:1/10}.chapter-image--solo-right{grid-column:4/13}}
+@media (max-width:700px){.chapter-images{grid-template-columns:minmax(0,1fr);gap:42px;margin:42px 0}.chapter-image,.chapter-image:first-child,.chapter-image--solo-left,.chapter-image--solo-right{grid-column:1}.chapter-image img{max-height:75svh}.chapter-image .chapter-caption{font-size:12px}.chapter-bar button{min-width:44px;min-height:44px}}
+/* Let the first photograph enter the opening view sooner. */
+.chapter-inner{padding-top:clamp(24px,3vw,40px)}
+.chapter-inner h2{margin:22px 0 26px;line-height:1.15}
+.chapter-inner>p:not(.gold){margin:0;line-height:1.9}
+.chapter-images{margin-top:38px}
+@media(max-width:700px){.chapter-inner{padding-top:24px}.chapter-inner h2{margin:18px 0 20px}.chapter-images{margin-top:30px}}
+
+#archive-sentinel{height:1px;width:100%;pointer-events:none}
+
+/* Keep every navigation item reachable after the photographer link was added. */
+@media (max-width: 900px) {
+  header { flex-wrap: wrap; gap: 12px; }
+  header .brand { flex: 0 0 auto; }
+  header nav { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-start; gap: 10px 16px; white-space: normal; }
+  header nav a:first-child { display: inline; }
+  header nav a, header nav button { white-space: nowrap; }
+}
+
+
+.archive-order{font-size:.8rem;letter-spacing:.12em;color:#776978;margin:0 0 1.5rem}
