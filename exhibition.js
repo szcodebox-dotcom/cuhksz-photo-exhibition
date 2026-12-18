@@ -47,7 +47,48 @@ function renderMore(){const chunk=filtered.slice(shown,shown+batch);const fragme
 const featuredIds=["dbcd5d19e112bc11eabe","cc0e7f551f3814b9bdff","8304ad8e79c1e0cc5179","1d2e4b9b195e67b5ae88","7281c682a8d488c3debb","ed179413f9e82153e895","2fa2f726647ea2221d3a","9d9bb007d679067ff5ec","de3e51c70054ce1f0cd1","403700e52bfa030a0bec","b9c159dfc930bbf7dd5c","bd067688d98b9ea44edb","02c2e520c44bf73149f0","74a73d5be83f4708fb5e","3a25aef83da4444a2409","dc78a7cdd9af7b8abea5","67442937f2ce4598e33e","5b157ba62181032ebf66","f1f0072d38b8d368513f"];
 function filter(){const y=year.value,raw=query.value.trim().toLocaleLowerCase(),copied=raw.match(/^(?:id\s+|no\.\s*)([a-f0-9]{8,20})/),q=copied?copied[1]:raw;filtered=data.filter(p=>(y==='all'||(y==='unknown'?!p.year:String(p.year)===y))&&(!q||p.id.toLocaleLowerCase().includes(q)||p.name.toLocaleLowerCase().includes(q)||([...(titles[p.name]||[]),...(editorialTitles[p.id]||[])]).some(t=>t.toLocaleLowerCase().includes(q))));if(y==='all'&&!q){const rank=new Map(featuredIds.map((id,i)=>[id,i]));filtered.sort((a,b)=>(rank.get(a.id)??9999)-(rank.get(b.id)??9999))}$('#archive-order').hidden=(y!=='all'||!!q);grid.replaceChildren();shown=0;start=0;renderMore();$('#status').textContent=filtered.length?'':copy('没有找到符合条件的作品。','No photographs match your search.')}
 function showPhoto(i){if(!viewing.length)return;viewer.querySelector('.viewer-manual-copy')?.remove();position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#view-panorama').hidden=p.id!=='a3d3f69c04f74c8df39d';$('#full').src=`archive/full/${p.id}.webp${p.id==='3e3b409ebaa91f8acc66'?'?v=rawclean21':p.id==='5ab543a840453d5cc986'?'?v=clean1':['09b227092cf73ba906eb','835efc0baf4390f18ad4','08ad067b2ab485bb5df8'].includes(p.id)?'?v=crop19':''}`;$('#full').alt=titleFor(p)+(p.year?' · '+p.year:'');$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);const description=descriptions[p.id];$('#viewer-description').hidden=!description;$('#viewer-description').textContent=description?description[english?1:0]:'';$('#viewer-file').textContent=copy('文件名：','Filename: ')+p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
-function addSlides(){const names=['2017.9.8港中大深圳建筑 (35 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg'];const selections=names.map(n=>data.find(x=>x.name===n)).filter(Boolean);if(!selections.length)return;const slides=$('#slides');for(const [i,p] of selections.entries()){const s=document.createElement('div');s.className='slide'+(!i?' active':'');s.style.backgroundImage=`url("archive/full/${p.id}.webp")`;slides.append(s)}$('#story-image').style.backgroundImage=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp")`;let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;function syncPause(){ $('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'播放轮播 / Play slideshow':'暂停轮播 / Pause slideshow') }syncPause();$('#pause').addEventListener('click',()=>{paused=!paused;syncPause()});function count(){$('#slide-count').textContent=`${String(index+1).padStart(2,'0')} / ${String(selections.length).padStart(2,'0')}`}count();if(selections.length>1)setInterval(()=>{if(document.hidden||paused)return;slides.children[index].classList.remove('active');index=(index+1)%selections.length;slides.children[index].classList.add('active');count()},8500)}
+function addSlides(){
+  const names=['2017.9.8港中大深圳建筑 (35 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg'];
+  const selections=names.map(n=>data.find(x=>x.name===n)).filter(Boolean);
+  if(!selections.length)return;
+  const slides=$('#slides');
+  for(const [i,p] of selections.entries()){
+    const s=document.createElement('div');s.className='slide'+(!i?' active':'');
+    if(i===0)s.style.backgroundImage=`url("archive/full/${p.id}.webp")`;
+    slides.append(s);
+  }
+  // The story photograph is independent of the carousel and is requested only near its section.
+  const story=$('#story-image'),storySrc=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp")`;
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){story.style.backgroundImage=storySrc;observer.disconnect()}},{rootMargin:'0px 0px -20% 0px'});
+    observer.observe(story);
+  }else story.style.backgroundImage=storySrc;
+  let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,loading=false,timer;
+  const loaded=new Map([[0,Promise.resolve(true)]]);
+  function preload(i){
+    if(loaded.has(i))return loaded.get(i);
+    const promise=new Promise(resolve=>{
+      const im=new Image();
+      im.onload=()=>{slides.children[i].style.backgroundImage=`url("archive/full/${selections[i].id}.webp")`;resolve(true)};
+      im.onerror=()=>{loaded.delete(i);resolve(false)};
+      im.src=`archive/full/${selections[i].id}.webp`;
+    });
+    loaded.set(i,promise);return promise;
+  }
+  function scheduleNext(){clearTimeout(timer);if(!paused&&!document.hidden&&selections.length>1)timer=setTimeout(()=>preload((index+1)%selections.length),5500)}
+  function syncPause(){$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'播放轮播 / Play slideshow':'暂停轮播 / Pause slideshow')}
+  function count(){$('#slide-count').textContent=`${String(index+1).padStart(2,'0')} / ${String(selections.length).padStart(2,'0')}`}
+  syncPause();count();scheduleNext();
+  $('#pause').addEventListener('click',()=>{paused=!paused;syncPause();scheduleNext()});
+  document.addEventListener('visibilitychange',scheduleNext);
+  if(selections.length>1)setInterval(async()=>{
+    if(document.hidden||paused||loading)return;
+    loading=true;const next=(index+1)%selections.length;
+    const ready=await preload(next);loading=false;
+    if(!ready||document.hidden||paused)return;
+    slides.children[index].classList.remove('active');index=next;slides.children[index].classList.add('active');count();scheduleNext();
+  },8500);
+}
 const descriptions = {
   "ca7872b1856077e69a41": ["花簇掩映着校园步道，远处有一道人影。", "Flowers frame a campus walkway, with a figure in the distance."],
   "95cd8b7f8fab5036813f": ["一簇鲜花在近处舒展，身后是书院的入口。", "A cluster of flowers opens in the foreground, with a college entrance behind it."],
@@ -55,7 +96,7 @@ const descriptions = {
   "907d1a71137b60b98e2c": ["石阶穿过草坡，通向树木间的红亭。", "Stone steps cross a grassy slope toward a red pavilion among the trees."],
   "8dbdbe67d01bc2779fd9": ["树木和草地之间，远处的建筑横向展开。", "Beyond the grass, a long building appears between the trees."],
   "0578c557c24d0b68f07c": ["暖光落在建筑上，也映入平静的水面。", "Warm light touches the buildings and settles into their reflection on the water."],
-  "cf0f666df22560a104b4": ["仰望枝头，红花散落在建筑与天空之间。", "Seen from below, red blossoms punctuate a web of branches against building and sky."],
+  "cf0f666df22560a104b4": ["仰望枝头，红灯笼点缀在建筑与天空之间。", "Seen from below, red lanterns hang among branches against buildings and sky."],
   "67b04fe2c99ea9afedc2": ["枝叶从画面上方伸展，与楼宇共同围住一片天空。", "Branches spread across the frame, meeting the building around a patch of sky."],
   "aad69fc2b98f60a0fa27": ["树干向上延伸，细密的枝叶铺开在蓝天之下。", "A trunk rises toward a canopy of fine branches and leaves against the blue sky."],
   "0624924ec0f94f009391": ["圆形门洞框住远处的树木与楼宇。", "A circular opening frames trees and a building beyond."],
