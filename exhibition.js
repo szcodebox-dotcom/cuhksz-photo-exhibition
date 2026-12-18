@@ -487,6 +487,7 @@ Object.assign(editorialTitles,{"642cf1bca7e5259a4d52":["黑板前的毕业照","
 Object.assign(editorialTitles,{"88085e22c1c61692e905":["云影之间","Between Buildings and Clouds"],"bf44ba2aa868dd93bc7a":["白楼与广场","White Buildings, Open Square"],"3ff5d4686f82299d2a10":["门庭的日光","Sunlight at the Entrance"],"99edb537673b5874fb7f":["林间阶影","Steps through the Trees"],"b33a3dac6a2aa9d34499":["圆中有天","A Sky within the Circle"],"3018508dadbd2497570f":["楼群与远城","Campus and City Beyond"],"0fab49f4e425e20d4ba4":["风云过楼","Clouds over the Buildings"],"740ba17d6acc23042296":["校园舒展","Campus in the Open"],"fa141983425b161c3d99":["砖径尽处","At the End of the Brick Walk"],"8e8e12fecb44a2f40304":["光落中庭","Light across the Courtyard"],"4f94dd42b1c75d34cdab":["树前的红衣","Red against Green"],"158d136f21d49b1c778d":["工地与城","Construction and the City"],"21ce63e7b2232308e098":["新土之上","Across the New Ground"],"589ebab10b63e0e14aab":["路向远方","The Road Ahead"],"c07413b6cb1a62226b3a":["并肩而坐","Sitting Together"],"e8731be77416cb5e7a62":["人群中的琴声","Music among the Crowd"]});
 Object.assign(editorialTitles,{"4149abdcd0c0e9c47a96":["室内的欢呼","A Moment of Cheer"],"59cf7dbe758c7486621a":["同行","On the Way Together"],"b7a5a4fb5c9b4fe3f066":["并肩合影","Side by Side"]});
 Object.assign(editorialTitles,{"8217327d26e17174328e":["校园与远城","Campus and City Beyond"]});
+Object.assign(editorialTitles,{"c95c5257b70c6c21b39a": ["湖畔望书院", "Across the Water to the College"]});
 function titleFor(p){return (editorialTitles[p.id]||titles[p.name])?.[english?1:0]||`No. ${shortIds.get(p.id)||p.id.toUpperCase()}`}
 const themes=[
   {

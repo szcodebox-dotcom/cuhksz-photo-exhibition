@@ -62,3 +62,7 @@ dialog#viewer[open]{grid-template-rows:70px minmax(0,1fr) auto}.viewer-foot{gap:
 
 /* Archive error recovery remains readable and keyboard accessible. */
 .archive-retry{margin-inline-start:.5em;padding:.45em .8em;color:#2f1733;background:transparent;border:1px solid #745a6e;font:inherit;cursor:pointer}.archive-retry:focus-visible{outline:2px solid #7a5725;outline-offset:3px}
+
+/* Keep the complete photograph inside the lightbox viewport. */
+dialog#viewer[open] .viewer-image img{min-width:0;min-height:0;max-height:calc(100dvh - 162px)}
+@media(max-width:700px){dialog#viewer[open] .viewer-image img{max-height:calc(100dvh - 170px)}}
