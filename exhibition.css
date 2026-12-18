@@ -59,3 +59,6 @@ dialog#viewer[open]{grid-template-rows:70px minmax(0,1fr) auto}.viewer-foot{gap:
 
 /* Clipboard permission denied: leave a selectable reference visible. */
 .viewer-manual-copy{display:block;box-sizing:border-box;width:100%;min-height:4.5em;max-height:7em;resize:vertical;padding:7px 9px;color:#241327;background:#fff;border:1px solid #d6bd8f;font:12px/1.4 monospace;overflow-wrap:anywhere}.viewer-manual-copy:focus-visible{outline:2px solid #e8c88e;outline-offset:2px}
+
+/* Archive error recovery remains readable and keyboard accessible. */
+.archive-retry{margin-inline-start:.5em;padding:.45em .8em;color:#2f1733;background:transparent;border:1px solid #745a6e;font:inherit;cursor:pointer}.archive-retry:focus-visible{outline:2px solid #7a5725;outline-offset:3px}
