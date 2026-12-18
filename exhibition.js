@@ -1,14 +1,36 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s), grid=$('#grid'), year=$('#year'), query=$('#query'), more=$('#more'), viewer=$('#viewer');
-let data=[],filtered=[],viewing=[],shown=0,position=0,english=false,lastFocus=null;const batch=48;
+let data=[],filtered=[],viewing=[],shown=0,start=0,position=0,english=false,lastFocus=null;const batch=48;
 const copy=(zh,en)=>english?en:zh;
 function language(){document.documentElement.lang=english?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(e=>{const t=e.dataset[english?'en':'zh'];if(t.includes('<br>'))e.innerHTML=t;else e.textContent=t});$('#language').textContent=english?'中':'EN';$('#language').setAttribute('aria-label',english?'切换中文':'Switch to English');year.options[0].textContent=copy('全部年份 / All years','All years / 全部年份');const unknown=[...year.options].find(o=>o.value==='unknown');if(unknown)unknown.textContent=copy('年份待核实','Year unverified');if(data.length){filter();buildThemes()}if(viewer.open)showPhoto(position)}
-function refreshResult(){$('#result').textContent=copy(`显示 ${shown} / ${filtered.length} 幅`,`Showing ${shown} of ${filtered.length}`);more.hidden=shown>=filtered.length}
-function renderMore(){const chunk=filtered.slice(shown,shown+batch);const fragment=document.createDocumentFragment();for(const item of chunk){const button=document.createElement('button');button.className='card';button.type='button';button.setAttribute('aria-label',item.name);const frame=document.createElement('div');frame.className='card-image';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=`archive/thumb/${item.id}.webp`;frame.append(img);const meta=document.createElement('div');meta.className='card-meta';const name=document.createElement('span');name.className='card-name';name.textContent=titleFor(item);const y=document.createElement('span');y.textContent=item.year||'—';meta.append(name,y);button.append(frame,meta);button.addEventListener('click',()=>{lastFocus=button;viewing=filtered;showPhoto(viewing.indexOf(item));viewer.showModal();document.body.style.overflow='hidden'});fragment.append(button)}grid.append(fragment);shown+=chunk.length;refreshResult()}
-function filter(){const y=year.value,q=query.value.trim().toLocaleLowerCase();filtered=data.filter(p=>(y==='all'||(y==='unknown'?!p.year:String(p.year)===y))&&(!q||p.name.toLocaleLowerCase().includes(q)||(titles[p.name]||[]).some(t=>t.toLocaleLowerCase().includes(q))));grid.replaceChildren();shown=0;renderMore();$('#status').textContent=filtered.length?'':copy('没有找到符合条件的作品。','No photographs match your search.')}
-function showPhoto(i){if(!viewing.length)return;position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#full').src=`archive/full/${p.id}.webp`;$('#full').alt=p.name;$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);$('#viewer-file').textContent=p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
+function refreshResult(){const pages=Math.max(1,Math.ceil(filtered.length/batch)),current=Math.floor(start/batch)+1;$('#result').textContent=copy(`显示 ${filtered.length?start+1:0}–${shown} / ${filtered.length} 幅`,`Showing ${filtered.length?start+1:0}–${shown} of ${filtered.length}`);more.hidden=shown>=filtered.length;$('#page-number').max=pages;$('#page-number').value=current;$('#page-total').textContent=copy(`/ ${pages} 组（每组 ${batch} 幅）`,`of ${pages} groups (${batch} per group)`);$('#page-prev').disabled=start===0;$('#page-next').disabled=shown>=filtered.length;$('#page-go').disabled=!filtered.length;$('#page-number').disabled=!filtered.length}
+function goPage(n){const pages=Math.max(1,Math.ceil(filtered.length/batch));n=Math.max(1,Math.min(pages,Number.isFinite(n)?Math.floor(n):1));start=(n-1)*batch;shown=start;grid.replaceChildren();renderMore();$('#archive').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+function renderMore(){const chunk=filtered.slice(shown,shown+batch);const fragment=document.createDocumentFragment();for(const item of chunk){const button=document.createElement('button');button.className='card';button.type='button';button.setAttribute('aria-label',titleFor(item)+(item.year?' · '+item.year:''));const frame=document.createElement('div');frame.className='card-image';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=`archive/thumb/${item.id}.webp`;frame.append(img);const meta=document.createElement('div');meta.className='card-meta';const name=document.createElement('span');name.className='card-name';name.textContent=titleFor(item);const y=document.createElement('span');y.textContent=item.year||'—';meta.append(name,y);button.append(frame,meta);button.addEventListener('click',()=>{lastFocus=button;viewing=filtered;showPhoto(viewing.indexOf(item));viewer.showModal();document.body.style.overflow='hidden'});fragment.append(button)}grid.append(fragment);shown+=chunk.length;refreshResult()}
+function filter(){const y=year.value,raw=query.value.trim().toLocaleLowerCase(),copied=raw.match(/^id\s+([a-f0-9]{20})/),q=copied?copied[1]:raw;filtered=data.filter(p=>(y==='all'||(y==='unknown'?!p.year:String(p.year)===y))&&(!q||p.id.toLocaleLowerCase().includes(q)||p.name.toLocaleLowerCase().includes(q)||(titles[p.name]||[]).some(t=>t.toLocaleLowerCase().includes(q))));grid.replaceChildren();shown=0;start=0;renderMore();$('#status').textContent=filtered.length?'':copy('没有找到符合条件的作品。','No photographs match your search.')}
+function showPhoto(i){if(!viewing.length)return;position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#full').src=`archive/full/${p.id}.webp`;$('#full').alt=p.name;$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);$('#viewer-file').textContent=titleFor(p)===p.name?'':p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
 function addSlides(){const names=['2017.9.8港中大深圳建筑 (34 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg'];const selections=names.map(n=>data.find(x=>x.name===n)).filter(Boolean);if(!selections.length)return;const slides=$('#slides');for(const [i,p] of selections.entries()){const s=document.createElement('div');s.className='slide'+(!i?' active':'');s.style.backgroundImage=`url("archive/full/${p.id}.webp")`;slides.append(s)}$('#story-image').style.backgroundImage=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp")`;let index=0,paused=false;$('#pause').addEventListener('click',()=>{paused=!paused;$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'播放轮播 / Play slideshow':'暂停轮播 / Pause slideshow')});function count(){$('#slide-count').textContent=`${String(index+1).padStart(2,'0')} / ${String(selections.length).padStart(2,'0')}`}count();if(selections.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||paused)return;slides.children[index].classList.remove('active');index=(index+1)%selections.length;slides.children[index].classList.add('active');count()},8500)}
 const titles={
+ "1K1A0298-编辑.jpg":["建筑与晚霞", "Architecture at Sunset"],
+ "DJI_0385-编辑.jpg":["跑道上的长影", "Long Shadows on the Track"],
+ "2014.10.16香港中文大学（深圳） (44 - 52).jpg":["桌边的日光", "Sunlight at the Table"],
+ "2014.12.18港中大高桌晚宴 OK (67 - 88).jpg":["举起双臂的一刻", "Arms Raised"],
+ "2017.12.8港中大 地拍航拍 夜 (35 - 62).jpg":["暮色里的校园", "Campus at Dusk"],
+ "2019.12.8港中大建筑 夕阳  (105 - 167).jpg":["夕照中的路", "A Path in Evening Light"],
+ "2019.12.9港中大 上园 (24 - 280).jpg":["红墙与斜影", "Red Wall, Diagonal Lines"],
+ "2021.2.3港中大 建筑随拍 (28 - 77).jpg":["灯笼与影子", "Lanterns and Shadows"],
+ "2021.2.3港中大 建筑随拍 (41 - 77).jpg":["暖光中的雕塑", "Sculpture in Warm Light"],
+ "2021.2.3港中大 建筑随拍 (44 - 77).jpg":["水边的暖光", "Warm Light by the Water"],
+ "2021.7.11 上午 港中大荷花 (15 - 196).jpg":["深绿里的荷花", "Lotus Against Deep Green"],
+ "2021.7.11 上午 港中大荷花 (153 - 196).jpg":["睡莲与倒影", "Water Lilies and Reflections"],
+ "1K1A6494.jpg":["荷花与叶影", "Lotus Among the Leaves"],
+ "1K1A7925.jpg":["一枝荷花", "A Single Lotus"],
+ "1K1A8016.jpg":["暗影与金色", "Flower in Shadow and Gold"],
+ "1K1A8196.jpg":["墙面上的光", "Light on the Wall"],
+ "1K1A9324.jpg":["树与倒影", "Trees in Reflection"],
+ "DSC04303.jpg":["暗处的白花", "White Blossom in Shadow"],
+ "DSC04474.jpg":["紫花与飞虫", "Purple Blossom and a Flying Insect"],
+ "_D6I1369.jpg":["粉色花苞", "Pink Bud"],
+ "DSC07089-2.jpg":["金色水面", "Golden Water"],
  '2017.9.8港中大深圳建筑 (34 - 54).jpg':['暮色中的灯火','Lights Beneath the Evening Sky'],
  '2019.12.8港中大建筑 夕阳  (143 - 167).jpg':['暮光与倒影','Dusk, Reflected'],
  '2019.12.8港中大建筑 夕阳  (159 - 167).jpg':['夕照中的建筑','Architecture in Evening Light'],
@@ -24,13 +46,71 @@ const titles={
 };
 function titleFor(p){return titles[p.name]?.[english?1:0]||p.name}
 const themes=[
- {zh:'山谷与建筑',en:'Architecture in light',intro:'建筑在日光与暮色中显现不同的轮廓；光落在墙面，也落在水中。',introEn:'Architecture takes on new contours as daylight gives way to dusk, reflected in the water below.',names:['2017.9.8港中大深圳建筑 (34 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg']},
- {zh:'万物有时',en:'The living landscape',intro:'从山谷的晨光到池中的花叶，摄影留住校园里稍纵即逝的自然细节。',introEn:'From light over the valley to flowers and leaves on water, photography holds the passing details of a living landscape.',names:['2021.7.11 上午 港中大荷花 (74 - 196).jpg','2021.7.11下午港中大荷花 (13 - 108).jpg','2021.7.11 航拍港中大荷花 (57 - 114).jpg','2016.5.15港中大 全景 (13 - 38).jpg']},
- {zh:'色与纹理',en:'Colour and texture',intro:'建筑表面的线条、叶片的肌理与夜色里的几何，在不同尺度中相互呼应。',introEn:'Lines of architecture, the texture of a leaf and geometry after dark meet across different scales.',names:['2023.11.21港中大上园建筑 (148 - 161).jpg','2021.7.11下午港中大荷花 (13 - 108).jpg','2017.12.4港中大建筑 (46 - 55).jpg']},
- {zh:'相遇的时刻',en:'Moments together',intro:'镜头里的笑容与身影，让这片校园有了人的温度。',introEn:'Smiles and passing figures bring the warmth of people into the frame.',names:['2016.11.19港中大首届毕业典礼 (151 - 216).jpg','2014.11.28香港中文大 花絮 (10 - 80).jpg','2018.3.11港中大（深圳）学生群像 (248 - 321).jpg']}
+  {
+    "zh": "山谷与建筑",
+    "en": "Architecture in light",
+    "intro": "从山谷的宽阔轮廓到建筑与水面的暮光，沿着光线看见校园的空间。",
+    "introEn": "From the contours of the valley to buildings reflected at dusk, follow the light through campus.",
+    "names": [
+      "2017.9.8港中大深圳建筑 (34 - 54).jpg",
+      "2016.5.15港中大 全景 (13 - 38).jpg",
+      "1K1A0298-编辑.jpg",
+      "2017.12.8港中大 地拍航拍 夜 (35 - 62).jpg",
+      "2021.2.3港中大 建筑随拍 (44 - 77).jpg",
+      "2019.12.8港中大建筑 夕阳  (105 - 167).jpg",
+      "2019.12.8港中大建筑 夕阳  (143 - 167).jpg"
+    ]
+  },
+  {
+    "zh": "万物有时",
+    "en": "The living landscape",
+    "intro": "花与叶、光与水，从不同的角度，看见校园细微而鲜活的生命。",
+    "introEn": "Flowers and leaves, light and water: quiet details of a living campus, seen from different perspectives.",
+    "names": [
+      "2021.7.11 上午 港中大荷花 (74 - 196).jpg",
+      "_D6I1369.jpg",
+      "2021.7.11 上午 港中大荷花 (153 - 196).jpg",
+      "1K1A7925.jpg",
+      "1K1A8016.jpg",
+      "DSC04303.jpg",
+      "DSC07089-2.jpg",
+      "1K1A6494.jpg",
+      "DSC04474.jpg",
+      "2021.7.11 上午 港中大荷花 (15 - 196).jpg",
+      "2021.7.11下午港中大荷花 (13 - 108).jpg",
+      "2021.7.11 航拍港中大荷花 (57 - 114).jpg"
+    ]
+  },
+  {
+    "zh": "色与纹理",
+    "en": "Colour and texture",
+    "intro": "墙面、栏杆、灯影与倒影，让熟悉的校园显现出另一种秩序。",
+    "introEn": "Walls, railings, shadows and reflections reveal another kind of order in familiar places.",
+    "names": [
+      "2019.12.9港中大 上园 (24 - 280).jpg",
+      "1K1A8196.jpg",
+      "2021.2.3港中大 建筑随拍 (28 - 77).jpg",
+      "DJI_0385-编辑.jpg",
+      "1K1A9324.jpg",
+      "2021.2.3港中大 建筑随拍 (41 - 77).jpg",
+      "2023.11.21港中大上园建筑 (148 - 161).jpg",
+      "2017.12.4港中大建筑 (46 - 55).jpg"
+    ]
+  },
+  {
+    "zh": "相遇的时刻",
+    "en": "Moments together",
+    "intro": "在光里相聚，在欢笑中同行：校园的温度，藏在人与人的瞬间。",
+    "introEn": "Gathered in the light, sharing a smile: the warmth of a campus lives in moments together.",
+    "names": [
+      "2016.11.19港中大首届毕业典礼 (151 - 216).jpg",
+      "2014.10.16香港中文大学（深圳） (44 - 52).jpg"
+    ]
+  }
 ];
 function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const works=t.names.map(n=>data.find(p=>p.name===n)).filter(Boolean);if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';img.style.backgroundImage=`url("archive/full/${works[0].id}.webp")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / '+t.en.toUpperCase();const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('进入观看路径','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
-function openTheme(t,works){$('#chapter-kicker').textContent='PHOTOGRAPHIC NOTES / 观看路径';$('#chapter-title').textContent=copy(t.zh,t.en);$('#chapter-intro').textContent=copy(t.intro,t.introEn);const container=$('#chapter-images');container.replaceChildren();works.forEach((p,i)=>{const b=document.createElement('button');b.className='chapter-image';const im=document.createElement('img');im.src=`archive/full/${p.id}.webp`;im.alt=p.name;im.loading='lazy';const caption=document.createElement('span');caption.textContent=titleFor(p)+' · '+(p.year||copy('年份待核实','Year unverified'))+' · ID '+p.id;b.append(im,caption);b.addEventListener('click',()=>{lastFocus=b;viewing=works;showPhoto(i);$('#viewer').showModal();document.body.style.overflow='hidden'});container.append(b)});$('#chapter-dialog').showModal()}
+function openTheme(t,works){$('#chapter-kicker').textContent=copy('PHOTOGRAPHIC NOTES / 观看路径','PHOTOGRAPHIC NOTES / WAYS OF SEEING');$('#chapter-title').textContent=copy(t.zh,t.en);$('#chapter-intro').textContent=copy(t.intro,t.introEn);const container=$('#chapter-images');container.replaceChildren();works.forEach((p,i)=>{const b=document.createElement('button');b.className='chapter-image';const im=document.createElement('img');im.src=`archive/full/${p.id}.webp`;im.alt=p.name;im.loading='lazy';const caption=document.createElement('span');caption.textContent=titleFor(p)+' · '+(p.year||copy('年份待核实','Year unverified'))+' · ID '+p.id;b.append(im,caption);b.addEventListener('click',()=>{lastFocus=b;viewing=works;showPhoto(i);$('#viewer').showModal();document.body.style.overflow='hidden'});container.append(b)});$('#chapter-dialog').showModal()}
 fetch('archive/manifest.json').then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(list=>{if(!Array.isArray(list))throw Error('Invalid manifest');data=list;$('#total').textContent=data.length.toLocaleString();const years=[...new Set(data.map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);for(const y of years){let o=document.createElement('option');o.value=y;o.textContent=y;year.append(o);const button=document.createElement('button');button.className='year-link';button.type='button';const label=document.createElement('strong');label.textContent=y;const number=document.createElement('span');number.textContent=String(data.filter(x=>x.year===y).length).padStart(3,'0')+' / PHOTOGRAPHS';button.append(label,number);button.addEventListener('click',()=>{year.value=y;query.value='';filter();$('#archive').scrollIntoView({behavior:'smooth'})});$('#year-links').append(button)}if(data.some(p=>!p.year)){const o=document.createElement('option');o.value='unknown';o.textContent='年份待核实';year.append(o)}addSlides();buildThemes();filter()}).catch(err=>{$('#status').textContent=copy('作品清单暂时无法加载，请使用本地网页服务器打开。','Unable to load the archive. Open this site using a local web server.');more.hidden=true;console.error(err)});
+$('#page-prev').addEventListener('click',()=>goPage(Math.floor(start/batch)));$('#page-next').addEventListener('click',()=>goPage(Math.floor(shown/batch)+1));$('#page-go').addEventListener('click',()=>goPage(Number($('#page-number').value)));$('#page-number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goPage(Number(e.currentTarget.value))}});
 $('#copy-ref').addEventListener('click',async()=>{const p=viewing[position];if(!p)return;const v='ID '+p.id+'\n'+p.name;try{await navigator.clipboard.writeText(v);$('#copy-ref').textContent=copy('已复制','Copied')}catch(e){const el=document.createElement('textarea');el.value=v;viewer.append(el);el.select();const ok=document.execCommand('copy');el.remove();$('#copy-ref').textContent=ok?copy('已复制','Copied'):copy('请手动选择复制','Select text to copy')}});$('#chapter-close').addEventListener('click',()=>$('#chapter-dialog').close());$('#chapter-archive').addEventListener('click',()=>$('#chapter-dialog').close());year.addEventListener('change',filter);query.addEventListener('input',filter);more.addEventListener('click',renderMore);$('#language').addEventListener('click',()=>{english=!english;language()});$('#close').addEventListener('click',()=>viewer.close());$('#prev').addEventListener('click',()=>showPhoto(position-1));$('#next').addEventListener('click',()=>showPhoto(position+1));viewer.addEventListener('close',()=>{document.body.style.overflow='';if(lastFocus)lastFocus.focus()});viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showPhoto(position-1);if(e.key==='ArrowRight')showPhoto(position+1)});
 })();
