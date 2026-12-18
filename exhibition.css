@@ -49,3 +49,5 @@ dialog#viewer[open]{grid-template-rows:70px minmax(0,1fr) auto}.viewer-foot{gap:
 
 
 .archive-order{font-size:.8rem;letter-spacing:.12em;color:#776978;margin:0 0 1.5rem}
+
+#viewer-description{font-size:13px;line-height:1.45;color:#eee7eb;max-width:65ch} #viewer-description[hidden]{display:none}@media(max-width:700px){#viewer-description{font-size:12px;line-height:1.35}}
