@@ -66,3 +66,6 @@ dialog#viewer[open]{grid-template-rows:70px minmax(0,1fr) auto}.viewer-foot{gap:
 /* Keep the complete photograph inside the lightbox viewport. */
 dialog#viewer[open] .viewer-image img{min-width:0;min-height:0;max-height:calc(100dvh - 162px)}
 @media(max-width:700px){dialog#viewer[open] .viewer-image img{max-height:calc(100dvh - 170px)}}
+
+/* Keep the viewer close control and its focus outline within the header on small screens. */
+#viewer .viewer-bar #close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;padding:0;line-height:1}
