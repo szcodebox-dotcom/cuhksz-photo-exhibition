@@ -1,6 +1,17 @@
 (()=>{'use strict';
-const scriptVersion = (() => { const src = document.currentScript && document.currentScript.src; return (src && new URL(src, location.href).searchParams.get('v')) || 'round99-consistency-20261219-v1'; })();
+const scriptVersion = (() => { const src = document.currentScript && document.currentScript.src; return (src && new URL(src, location.href).searchParams.get('v')) || 'round100-authenticity-20261219-v1'; })();
 const $=s=>document.querySelector(s), grid=$('#grid'), year=$('#year'), query=$('#query'), more=$('#more'), viewer=$('#viewer');
+const assetVersions={
+'740ba17d6acc23042296':'crop63',
+'1e18811cddb078715eb2':'rawclean55',
+'3e3b409ebaa91f8acc66':'rawclean21',
+'5ab543a840453d5cc986':'clean1',
+'09b227092cf73ba906eb':'crop19',
+'835efc0baf4390f18ad4':'crop19',
+'08ad067b2ab485bb5df8':'crop19',
+'9d9bb007d679067ff5ec':'original100'
+};
+const assetVersion=id=>assetVersions[id]?`?v=${assetVersions[id]}`:'';
 const languageKey='cuhksz-exhibition-language';
 function initialEnglish(){const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='zh')return q==='en';try{return localStorage.getItem(languageKey)==='en'}catch{return false}}
 function rememberLanguage(isEnglish){const value=isEnglish?'en':'zh';try{localStorage.setItem(languageKey,value)}catch{}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',value);history.replaceState(history.state,'',u)}}catch{}}
@@ -50,10 +61,10 @@ if(autoAvailable){
 }
 function refreshResult(){const pages=Math.max(1,Math.ceil(filtered.length/batch)),current=Math.floor(start/batch)+1;$('#result').textContent=copy(`显示 ${filtered.length?start+1:0}–${shown} / ${filtered.length} 幅`,`Showing ${filtered.length?start+1:0}–${shown} of ${filtered.length}`);more.hidden=autoAvailable||shown>=filtered.length;scheduleArchiveObservation();$('#page-number').max=pages;$('#page-number').value=current;$('#page-total').textContent=copy(`/ ${pages} 组（每组 ${batch} 幅）`,`of ${pages} ${pages===1?'group':'groups'} (${batch} per group)`);$('#page-prev').disabled=start===0;$('#page-next').disabled=shown>=filtered.length;$('#page-go').disabled=!filtered.length;$('#page-number').disabled=!filtered.length}
 function goPage(n){const pages=Math.max(1,Math.ceil(filtered.length/batch));n=Math.max(1,Math.min(pages,Number.isFinite(n)?Math.floor(n):1));start=(n-1)*batch;shown=start;grid.replaceChildren();renderMore();$('#archive').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function renderMore(){const chunk=filtered.slice(shown,shown+batch);const fragment=document.createDocumentFragment();for(const item of chunk){const button=document.createElement('button');button.className='card';button.type='button';button.setAttribute('aria-label',titleFor(item)+(item.year?' · '+item.year:''));const frame=document.createElement('div');frame.className='card-image';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=`archive/thumb/${item.id}.webp${item.id==='740ba17d6acc23042296'?'?v=crop63':''}${item.id==='1e18811cddb078715eb2'?'?v=rawclean55':item.id==='3e3b409ebaa91f8acc66'?'?v=rawclean21':item.id==='5ab543a840453d5cc986'?'?v=clean1':['09b227092cf73ba906eb','835efc0baf4390f18ad4','08ad067b2ab485bb5df8'].includes(item.id)?'?v=crop19':''}`;frame.append(img);const meta=document.createElement('div');meta.className='card-meta';const name=document.createElement('span');name.className='card-name';name.textContent=titleFor(item);const y=document.createElement('span');y.textContent=item.year||'—';meta.append(name,y);button.append(frame,meta);button.addEventListener('click',()=>{lastFocus=button;viewing=filtered;showPhoto(viewing.indexOf(item));viewer.showModal();document.body.style.overflow='hidden'});fragment.append(button)}grid.append(fragment);shown+=chunk.length;refreshResult()}
+function renderMore(){const chunk=filtered.slice(shown,shown+batch);const fragment=document.createDocumentFragment();for(const item of chunk){const button=document.createElement('button');button.className='card';button.type='button';button.setAttribute('aria-label',titleFor(item)+(item.year?' · '+item.year:''));const frame=document.createElement('div');frame.className='card-image';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=`archive/thumb/${item.id}.webp${assetVersion(item.id)}`;frame.append(img);const meta=document.createElement('div');meta.className='card-meta';const name=document.createElement('span');name.className='card-name';name.textContent=titleFor(item);const y=document.createElement('span');y.textContent=item.year||'—';meta.append(name,y);button.append(frame,meta);button.addEventListener('click',()=>{lastFocus=button;viewing=filtered;showPhoto(viewing.indexOf(item));viewer.showModal();document.body.style.overflow='hidden'});fragment.append(button)}grid.append(fragment);shown+=chunk.length;refreshResult()}
 const featuredIds=["dbcd5d19e112bc11eabe","cc0e7f551f3814b9bdff","8304ad8e79c1e0cc5179","1d2e4b9b195e67b5ae88","7281c682a8d488c3debb","ed179413f9e82153e895","2fa2f726647ea2221d3a","9d9bb007d679067ff5ec","de3e51c70054ce1f0cd1","403700e52bfa030a0bec","b9c159dfc930bbf7dd5c","bd067688d98b9ea44edb","02c2e520c44bf73149f0","74a73d5be83f4708fb5e","3a25aef83da4444a2409","dc78a7cdd9af7b8abea5","67442937f2ce4598e33e","5b157ba62181032ebf66","f1f0072d38b8d368513f"];
 function filter(){const y=year.value,raw=query.value.trim().toLocaleLowerCase(),copied=raw.match(/^(?:id\s+|no\.\s*)([a-f0-9]{8,20})/),q=copied?copied[1]:raw;filtered=data.filter(p=>(y==='all'||(y==='unknown'?!p.year:String(p.year)===y))&&(!q||p.id.toLocaleLowerCase().includes(q)||p.name.toLocaleLowerCase().includes(q)||([...(titles[p.name]||[]),...(editorialTitles[p.id]||[])]).some(t=>t.toLocaleLowerCase().includes(q))));if(y==='all'&&!q){const rank=new Map(featuredIds.map((id,i)=>[id,i]));filtered.sort((a,b)=>(rank.get(a.id)??9999)-(rank.get(b.id)??9999))}$('#archive-order').hidden=(y!=='all'||!!q);grid.replaceChildren();shown=0;start=0;renderMore();$('#status').textContent=filtered.length?'':copy('没有找到符合条件的作品。','No photographs match your search.')}
-function showPhoto(i){if(!viewing.length)return;viewer.querySelector('.viewer-manual-copy')?.remove();position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#view-panorama').hidden=p.id!=='a3d3f69c04f74c8df39d';$('#full').src=`archive/full/${p.id}.webp${p.id==='740ba17d6acc23042296'?'?v=crop63':''}${p.id==='1e18811cddb078715eb2'?'?v=rawclean55':p.id==='3e3b409ebaa91f8acc66'?'?v=rawclean21':p.id==='5ab543a840453d5cc986'?'?v=clean1':['09b227092cf73ba906eb','835efc0baf4390f18ad4','08ad067b2ab485bb5df8'].includes(p.id)?'?v=crop19':''}`;$('#full').alt=titleFor(p)+(p.year?' · '+p.year:'');$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);const description=descriptions[p.id];$('#viewer-description').hidden=!description;$('#viewer-description').textContent=description?description[english?1:0]:'';$('#viewer-file').textContent=copy('文件名：','Filename: ')+p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
+function showPhoto(i){if(!viewing.length)return;viewer.querySelector('.viewer-manual-copy')?.remove();position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#view-panorama').hidden=p.id!=='a3d3f69c04f74c8df39d';$('#full').src=`archive/full/${p.id}.webp${assetVersion(p.id)}`;$('#full').alt=titleFor(p)+(p.year?' · '+p.year:'');$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);const description=descriptions[p.id];$('#viewer-description').hidden=!description;$('#viewer-description').textContent=description?description[english?1:0]:'';$('#viewer-file').textContent=copy('文件名：','Filename: ')+p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
 function addSlides(){
   const names=['2017.9.8港中大深圳建筑 (35 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg'];
   const selections=names.map(n=>data.find(x=>x.name===n)).filter(Boolean);
@@ -61,11 +72,11 @@ function addSlides(){
   const slides=$('#slides');
   for(const [i,p] of selections.entries()){
     const s=document.createElement('div');s.className='slide'+(!i?' active':'');
-    if(i===0)s.style.backgroundImage=`url("archive/full/${p.id}.webp${p.id==='740ba17d6acc23042296'?'?v=crop63':''}")`;
+    if(i===0)s.style.backgroundImage=`url("archive/full/${p.id}.webp${assetVersion(p.id)}")`;
     slides.append(s);
   }
   // The story photograph is independent of the carousel and is requested only near its section.
-  const story=$('#story-image'),storySrc=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp${selections[Math.min(1,selections.length-1)].id==='740ba17d6acc23042296'?'?v=crop63':''}")`;
+  const story=$('#story-image'),storySrc=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp${assetVersion(selections[Math.min(1,selections.length-1)].id)}")`;
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){story.style.backgroundImage=storySrc;observer.disconnect()}},{rootMargin:'0px 0px -20% 0px'});
     observer.observe(story);
@@ -76,9 +87,9 @@ function addSlides(){
     if(loaded.has(i))return loaded.get(i);
     const promise=new Promise(resolve=>{
       const im=new Image();
-      im.onload=()=>{slides.children[i].style.backgroundImage=`url("archive/full/${selections[i].id}.webp${selections[i].id==='740ba17d6acc23042296'?'?v=crop63':''}")`;resolve(true)};
+      im.onload=()=>{slides.children[i].style.backgroundImage=`url("archive/full/${selections[i].id}.webp${assetVersion(selections[i].id)}")`;resolve(true)};
       im.onerror=()=>{loaded.delete(i);resolve(false)};
-      im.src=`archive/full/${selections[i].id}.webp${selections[i].id==='740ba17d6acc23042296'?'?v=crop63':''}`;
+      im.src=`archive/full/${selections[i].id}.webp${assetVersion(selections[i].id)}`;
     });
     loaded.set(i,promise);return promise;
   }
@@ -495,6 +506,8 @@ Object.assign(editorialTitles,{"3e4369869ed1a0e51efc":["蓝屋顶与钢架","Ste
 Object.assign(descriptions,{"3e4369869ed1a0e51efc":["蓝色屋顶旁，钢架和建材在新土上铺开。","Beside a blue-roofed building, steel frames and building materials spread across the bare ground."],"e525520e46d22353c312":["工地延伸向远处的山与楼群，机械在空地上留下尺度。","The construction site stretches towards the hills and distant buildings, with machinery scattered across the open ground."],"c6239e1a35ba6621ba7b":["新土、临时建筑与远处的楼影，共同构成一幅尚在变化的风景。","Bare earth and temporary buildings lie beneath a distant skyline: a landscape still taking shape."],"cc60afc879c63a04b7f9":["从高处望去，开阔的施工区域紧邻山林与已建成的楼宇。","From above, a broad construction site meets wooded hills and completed buildings."],"26c1ae3f9d940dc9a186":["树木、楼宇与道路被缩成一座可以俯看的模型。","Trees, buildings and roads are gathered into a model viewed from above."],"9d5104be33cfd4e59c1f":["亮起的装饰树前，几个人靠在一起，笑容各不相同。","In front of a lit tree, a group gathers, each wearing a different smile."],"a60a27ba5ec748d82f8f":["几个人并肩坐着，目光朝向画面之外。","Sitting side by side, a group looks towards something beyond the frame."],"59c38de63989151f17f8":["俯瞰楼群与施工中的空地，山林和城市在远处展开。","From above, buildings and construction ground lie between the wooded hills and the city beyond."],"ad2b3c5460742ec75e77":["道路沿着楼群和树木向远处延伸，城市的轮廓浮现在天际。","A road runs between buildings and trees towards the distant city skyline."],"c3fcc3af15022865dc83":["高处望去，山林、几座高楼与远处的城市层层展开。","From a high vantage point, wooded hills and a cluster of towers open towards the distant city."],"97f57d47a08e48054656":["广角视野里，楼群、山林与远处的城市共同围成一个弧面。","A wide-angle view gathers buildings, wooded hills and the distant city into a broad curve."]});
 Object.assign(editorialTitles,{"9d550b871f3326f23e89":["花树与亭","Pavilion beneath a Flowering Tree"],"e6c3b4c9cedfe7f86054":["楼群与远城","Campus and the City Beyond"]});
 Object.assign(descriptions,{"9d550b871f3326f23e89":["红花树舒展在亭顶上方，蓝天映着白云。","A tree in red bloom spreads above the pavilion, beneath a blue sky and white clouds."],"e6c3b4c9cedfe7f86054":["从高处望去，校园楼群、山林与城市天际线在同一画面中展开。","From above, campus buildings, wooded hills and the city skyline share the frame."]});
+Object.assign(editorialTitles,{"dc98b358ed96a599d89e":["云下新址","A Campus Taking Shape beneath the Clouds"],"e297ab2755f9ecb06b4a":["云隙之光","Light through the Clouds"],"009122af0877a605bdfb":["灯映楼影","A Building Reflected in Light"],"093425e89a69c2feb022":["夜里的线与面","Lines and Planes after Dark"]});
+Object.assign(descriptions,{"dc98b358ed96a599d89e":["高处俯看，建成的楼宇与施工中的土地相接，远山与城市伸向云下。","From above, finished buildings meet construction ground, with wooded hills and the city beneath a broad sky."],"e297ab2755f9ecb06b4a":["云层透出一轮日光，楼宇、山林与施工中的土地在宽阔视野里铺展。","Sunlight breaks through the clouds above buildings, wooded hills and construction ground in a wide panorama."],"009122af0877a605bdfb":["夜色里，楼宇的窗光映向水面，廊道与台阶在灯下显出轮廓。","At night, the building's lit windows reflect on the water, while paths and steps emerge in the glow."],"093425e89a69c2feb022":["从高处垂直望下，屋顶、道路与灯光交织成一幅几何图景。","Seen from directly above, rooftops, roads and lights form a geometric composition."],"1d2e4b9b195e67b5ae88":["行人与骑行者聚在斜阳照亮的路口，长影延伸在路面上。","Pedestrians and cyclists gather at a sunlit junction, their long shadows stretching across the road."]});
 function titleFor(p){return (editorialTitles[p.id]||titles[p.name])?.[english?1:0]||`No. ${shortIds.get(p.id)||p.id.toUpperCase()}`}
 const themes=[
   {
@@ -568,13 +581,13 @@ const themes=[
       "2015.1.16香港中文大学（深圳）  (4 - 26).jpg",
       "2019.10.1港中大升国旗 (24 - 101).jpg",
       "2016.11.19港中大首届毕业典礼 (151 - 216).jpg",
-      "2015.1.16香港中文大学（深圳）  (12 - 26).jpg",
+      "2015.1.16香港中文大学（深圳）  (4 - 26).jpg",
       "2018.3.11港中大（深圳）学生群像 (209 - 321).jpg",
       "DSC02453.jpg"
     ]
   }
 ];
-function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const works=t.names.map(n=>data.find(p=>p.name===n)).filter(Boolean);if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';img.style.backgroundImage=`url("archive/full/${works[0].id}.webp${works[0].id==='740ba17d6acc23042296'?'?v=crop63':''}")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / WAYS OF SEEING';const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('浏览主题精选','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
+function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const works=t.names.map(n=>data.find(p=>p.name===n)).filter(Boolean);if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';img.style.backgroundImage=`url("archive/full/${works[0].id}.webp${assetVersion(works[0].id)}")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / WAYS OF SEEING';const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('浏览主题精选','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
 function chapterLayouts(works){
   // Pair consecutive works only when their orientations and proportions are compatible.
   const layouts=works.map(()=>null);if(!works.length)return layouts;layouts[0]='hero';
@@ -593,7 +606,7 @@ function openTheme(t,works){
   const container=$('#chapter-images');container.replaceChildren();const layouts=chapterLayouts(works);
   works.forEach((p,i)=>{
     const b=document.createElement('button');b.type='button';b.className='chapter-image chapter-image--'+layouts[i];
-    const im=document.createElement('img');im.src=`archive/full/${p.id}.webp${p.id==='740ba17d6acc23042296'?'?v=crop63':''}`;im.alt='';im.loading=i?'lazy':'eager';im.decoding='async';
+    const im=document.createElement('img');im.src=`archive/full/${p.id}.webp${assetVersion(p.id)}`;im.alt='';im.loading=i?'lazy':'eager';im.decoding='async';
     if(p.width&&p.height){im.width=p.width;im.height=p.height}
     const caption=document.createElement('span');caption.className='chapter-caption';
     const name=document.createElement('span');name.textContent=titleFor(p);
