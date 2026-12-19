@@ -594,13 +594,12 @@ const themes=[
       "2015.1.16香港中文大学（深圳）  (4 - 26).jpg",
       "2019.10.1港中大升国旗 (24 - 101).jpg",
       "2016.11.19港中大首届毕业典礼 (151 - 216).jpg",
-      "2015.1.16香港中文大学（深圳）  (4 - 26).jpg",
       "2018.3.11港中大（深圳）学生群像 (209 - 321).jpg",
       "DSC02453.jpg"
     ]
   }
 ];
-function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const works=t.names.map(n=>data.find(p=>p.name===n)).filter(Boolean);if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';img.style.backgroundImage=`url("archive/full/${works[0].id}.webp${assetVersion(works[0].id)}")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / WAYS OF SEEING';const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('浏览主题精选','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
+function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const seen=new Set();const works=t.names.map(n=>data.find(p=>p.name===n)).filter(p=>p&&!seen.has(p.id)&&seen.add(p.id));if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';img.style.backgroundImage=`url("archive/full/${works[0].id}.webp${assetVersion(works[0].id)}")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / WAYS OF SEEING';const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('浏览主题精选','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
 function chapterLayouts(works){
   // Pair consecutive works only when their orientations and proportions are compatible.
   const layouts=works.map(()=>null);if(!works.length)return layouts;layouts[0]='hero';
