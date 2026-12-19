@@ -547,6 +547,9 @@ Object.assign(descriptions, {"e60e49bad5f408857390": ["一朵粉色荷花在深�
 // Round 144: independently reviewed archive additions.
 Object.assign(editorialTitles, {"e97f8d24c305277c276f": ["一朵紫睡莲", "A Purple Water Lily"], "640f0c181f8408b79831": ["窗框里的楼梯", "A Stairway in the Frame"]});
 Object.assign(descriptions, {"e97f8d24c305277c276f": ["紫色花瓣在绿叶之间舒展，花蕊明亮。", "Violet petals open among green leaves around a bright centre."], "640f0c181f8408b79831": ["木质窗框之内，白色楼梯斜穿开阔的室内空间。", "Within a wooden frame, a white stairway crosses the open interior."]});
+// Round 147: a close view of a water lily and its visitor.
+Object.assign(editorialTitles, {"29da7690d67efcda6a0b": ["花心访客", "A Visitor at the Water Lily"]});
+Object.assign(descriptions, {"29da7690d67efcda6a0b": ["一只蜜蜂停在紫色睡莲的花心。", "A bee rests at the centre of a purple water lily."]});
 // Round 142: bilingual captions reviewed against the photographs.
 Object.assign(descriptions, {
   "ce9fb7b57d4cfb58a510": [
