@@ -542,6 +542,155 @@ Object.assign(descriptions, {
   "5b157ba62181032ebf66": ["宽阔的山谷在暖色天光下铺展，楼群与远山隐现在层层绿意之间。", "A broad valley opens beneath warm light, with buildings and distant hills appearing between layers of green."],
   "f1f0072d38b8d368513f": ["暖光勾勒出雕塑舒展的线条，草地、树木与楼宇围成它所在的空间。", "Warm light traces the sculpture's sweeping lines, framed by lawn, trees and buildings."]
 });
+Object.assign(editorialTitles, {"e60e49bad5f408857390": ["叶影之中", "A Lotus among Leaves"]});
+Object.assign(descriptions, {"e60e49bad5f408857390": ["一朵粉色荷花在深色叶影前舒展。", "A pink lotus opens against the dark leaves."]});
+// Round 142: bilingual captions reviewed against the photographs.
+Object.assign(descriptions, {
+  "ce9fb7b57d4cfb58a510": [
+    "斜射日光落在桌面与墙上，几个人围坐在光影之间。",
+    "Slanting sunlight falls across the tables and wall as a small group sits together."
+  ],
+  "30dbe7dec978763936a2": [
+    "夜色里，一扇扇窗透出暖光，室内的人影依稀可见。",
+    "Warm light glows through the windows at night, with figures faintly visible inside."
+  ],
+  "94406a586f7c045db93a": [
+    "红砖地面上一明一暗，方形花池和树木立在光里。",
+    "Light and shadow divide the red paving around a square planter and tree."
+  ],
+  "f336fe85798cf01710d2": [
+    "枝叶与树干构成前景，围挡后方的建筑工地仍在变化。",
+    "Branches and a tree trunk frame the construction site beyond the barrier."
+  ],
+  "5bfc5d39b6e21108771c": [
+    "几位身着学位服的人走出门廊，彼此相望，笑意自然。",
+    "A group in academic dress walks through a doorway, exchanging glances and smiles."
+  ],
+  "53a44405a096c0669b12": [
+    "施工中的楼宇横亘在山前，远处城市的轮廓从山后升起。",
+    "Buildings under construction stretch before the wooded hills, with the city rising beyond."
+  ],
+  "049d3549e5db04c0c4fb": [
+    "从高处俯看，树木与道路排列在楼宇之间。",
+    "From above, roads and rows of trees run between the buildings."
+  ],
+  "3aad6129707ea74defe2": [
+    "俯瞰路口，斑马线与转弯的道路勾出清晰的几何。",
+    "Seen from above, a crossing and curving roads trace a clean geometry."
+  ],
+  "65d567f76edcd876acc5": [
+    "台阶通向楼前广场，校徽居于立面中央。",
+    "Steps lead to the square, with the university emblem displayed on the building’s façade."
+  ],
+  "f382848fe7813bcab657": [
+    "蓝色天光下，楼群间的道路伸向远处的城市。",
+    "Under a blue sky, a route between buildings leads the eye towards the distant city."
+  ],
+  "da1db07db2bf9024472a": [
+    "蓝色天光下，廊桥斜穿画面，伸向一侧楼宇。",
+    "Beneath a blue sky, an elevated walkway cuts diagonally towards the buildings."
+  ],
+  "a13f20ebf6bb5361459b": [
+    "水岸边，红花与远处的楼宇相映，倒影铺展在水面。",
+    "By the water, red flowers stand before distant buildings and their reflections."
+  ],
+  "ffb5325b3b890a432228": [
+    "大片天空与池水之间，白色楼宇分列两侧。",
+    "White buildings stand on either side of a pool beneath an expansive sky."
+  ],
+  "a9f01dc5607b0f4a9514": [
+    "白楼、绿树和池边的石块倒映在水面，圆形门洞居于远处。",
+    "White buildings, trees and stones reflect in the water, with a circular opening in the distance."
+  ],
+  "7e6971e3e833c423a267": [
+    "入夜后，楼宇、树木与步道在点点灯光中显出层次。",
+    "After nightfall, lights reveal the layers of buildings, trees and paths."
+  ],
+  "c4ecded625504686f694": [
+    "从高处望去，灯火沿道路延伸，楼宇与远山隐入夜色。",
+    "From above, lights follow the road past buildings towards the dark hills."
+  ],
+  "034e4df80587a754c526": [
+    "夜色下，明亮的步道延伸在楼群之间，远处是城市的灯火。",
+    "At night, a lit walkway runs between buildings towards the lights of the city."
+  ],
+  "70a14528930fdacacf4b": [
+    "红旗沿宽阔的步道排列，远处的人影为画面留下尺度。",
+    "Red flags line a broad walkway, where distant figures give the scene its scale."
+  ],
+  "4f342d1d73768d5d7bcc": [
+    "水岸边一排花盆映入水中，红色花朵与墙面上的影子相呼应。",
+    "A row of potted flowers reflects in the water, their red blooms echoing shadows on the wall."
+  ],
+  "f7d37fffef109addb785": [
+    "树影落在浅色墙面上，树下的花盆与水中倒影形成安静的对照。",
+    "A tree casts its shadow on a pale wall above flowerpots and their reflections."
+  ],
+  "c4c4626a7d55ba8e859c": [
+    "一人走过水边步道，栏杆和楼宇的线条映在水面。",
+    "A person walks beside the water, where railings and buildings appear in reflection."
+  ],
+  "5b917013c83203b72bbd": [
+    "行人沿水岸走过，墙面的竖线与水中倒影平行展开。",
+    "People walk beside the water, against a rhythm of vertical lines and reflections."
+  ],
+  "af646d0dfc6ae8bf3fa4": [
+    "楼宇与树木的倒影铺满水面，线条随着波纹轻轻起伏。",
+    "Reflections of a building and trees fill the water, their lines gently rippling."
+  ],
+  "87675666202b343cc811": [
+    "晴空下，楼宇与树木映入平静的水面。",
+    "Under a clear sky, buildings and trees are mirrored in still water."
+  ],
+  "9b6cd38e0fb6f59b43a7": [
+    "一枝蓝色花苞从水面升起，周围是柔焦的圆形叶片。",
+    "A blue bud rises above the water, surrounded by softly blurred round leaves."
+  ],
+  "9a0c8eaa9f34b1dd7feb": [
+    "长桌前，人们各自专注于手边的书本与屏幕。",
+    "At long tables, people concentrate on their books and screens."
+  ],
+  "5563292592d7f40b671b": [
+    "俯瞰楼宇的屋顶与连廊，建筑在道路和山林之间展开。",
+    "An aerial view reveals rooftops and walkways arranged between the road and wooded hills."
+  ],
+  "5e36cbd0845f9ed7f7db": [
+    "红亭立在草地边缘，阳光穿过周围的树木。",
+    "A red pavilion stands by the lawn, with sunlight filtering through the trees."
+  ],
+  "111e661439a00f811de9": [
+    "水面映着层叠的楼宇，窗格与立面组成有序的节奏。",
+    "Layered buildings reflect in the water, their windows forming a measured rhythm."
+  ],
+  "be9b745d2234c61a8729": [
+    "从高处俯看，树枝的影子横落在道路上。",
+    "Seen from above, delicate tree shadows stretch across the road."
+  ],
+  "9cd036711af569993f88": [
+    "远处的城市与山脉铺展在蓝天下，前景是连绵绿意。",
+    "A city and distant mountains unfold beneath a blue sky, beyond a foreground of green."
+  ],
+  "09b227092cf73ba906eb": [
+    "低照的日光越过山林与楼群，远方的城市隐入明亮天际。",
+    "Low sunlight reaches across wooded hills and buildings towards a bright horizon."
+  ],
+  "835efc0baf4390f18ad4": [
+    "日光落在山林与远处的楼群上，画面从绿意延伸至天际。",
+    "Sunlight falls across wooded hills and distant buildings, stretching towards the horizon."
+  ],
+  "df76d0dae4073b46c6f3": [
+    "城市与楼群在高处视野中展开，近处山林仍留在阴影里。",
+    "The city and buildings spread out from a high vantage point, with nearby woods in shadow."
+  ],
+  "de3e51c70054ce1f0cd1": [
+    "灰色天幕前，建筑转角与路灯勾出简洁的轮廓。",
+    "Against a grey sky, a building corner and streetlights form spare silhouettes."
+  ],
+  "3dac1b8dfd0820f06117": [
+    "水面泛起涟漪，植物的倒影与细线在波纹中渐渐模糊。",
+    "Ripples soften the reflection of a plant and slender lines on the water."
+  ]
+});
 function titleFor(p){return (editorialTitles[p.id]||titles[p.name])?.[english?1:0]||`No. ${shortIds.get(p.id)||p.id.toUpperCase()}`}
 const themes=[
   {
