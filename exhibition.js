@@ -71,29 +71,24 @@ function filter(){pageInputDirty=false;const y=year.value,raw=query.value.trim()
 function showPhoto(i){if(!viewing.length)return;viewer.querySelector('.viewer-manual-copy')?.remove();position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#view-panorama').hidden=p.id!=='a3d3f69c04f74c8df39d';$('#full').src=`archive/full/${p.id}.webp${assetVersion(p.id)}`;$('#full').alt=titleFor(p)+(p.year?' · '+p.year:'');$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);const description=descriptions[p.id];$('#viewer-description').hidden=!description;$('#viewer-description').textContent=description?description[english?1:0]:'';$('#viewer-file').textContent=copy('文件名：','Filename: ')+p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
 function addSlides(){
   const names=['2017.9.8港中大深圳建筑 (35 - 54).jpg','2019.12.8港中大建筑 夕阳  (143 - 167).jpg','2019.12.8港中大建筑 夕阳  (159 - 167).jpg'];
-  const selections=names.map(n=>data.find(x=>x.name===n)).filter(Boolean);
+  const selections=[{id:'hero-3383',src:'previous/plates/l-3383.jpg'},...names.map(n=>data.find(x=>x.name===n)).filter(Boolean)];
+  const slideSrc=p=>p.src||`archive/full/${p.id}.webp${assetVersion(p.id)}`;
   if(!selections.length)return;
   const slides=$('#slides');
   for(const [i,p] of selections.entries()){
     const s=document.createElement('div');s.className='slide'+(!i?' active':'');
-    if(i===0)s.style.backgroundImage=`url("archive/full/${p.id}.webp${assetVersion(p.id)}")`;
+    if(i===0)s.style.backgroundImage=`url("${slideSrc(p)}")`;
     slides.append(s);
   }
-  // The story photograph is independent of the carousel and is requested only near its section.
-  const story=$('#story-image'),storySrc=`url("archive/full/${selections[Math.min(1,selections.length-1)].id}.webp${assetVersion(selections[Math.min(1,selections.length-1)].id)}")`;
-  if('IntersectionObserver' in window){
-    const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){story.style.backgroundImage=storySrc;observer.disconnect()}},{rootMargin:'0px 0px -20% 0px'});
-    observer.observe(story);
-  }else story.style.backgroundImage=storySrc;
   let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,loading=false,timer;
   const loaded=new Map([[0,Promise.resolve(true)]]);
   function preload(i){
     if(loaded.has(i))return loaded.get(i);
     const promise=new Promise(resolve=>{
       const im=new Image();
-      im.onload=()=>{slides.children[i].style.backgroundImage=`url("archive/full/${selections[i].id}.webp${assetVersion(selections[i].id)}")`;resolve(true)};
+      im.onload=()=>{slides.children[i].style.backgroundImage=`url("${slideSrc(selections[i])}")`;resolve(true)};
       im.onerror=()=>{loaded.delete(i);resolve(false)};
-      im.src=`archive/full/${selections[i].id}.webp${assetVersion(selections[i].id)}`;
+      im.src=slideSrc(selections[i]);
     });
     loaded.set(i,promise);return promise;
   }
@@ -774,7 +769,7 @@ const themes=[
     ]
   }
 ];
-function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const seen=new Set();const works=t.names.map(n=>data.find(p=>p.name===n)).filter(p=>p&&!seen.has(p.id)&&seen.add(p.id));if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';img.style.backgroundImage=`url("archive/full/${works[0].id}.webp${assetVersion(works[0].id)}")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / WAYS OF SEEING';const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('浏览主题精选','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
+function buildThemes(){const target=$('#theme-cards');target.replaceChildren();themes.forEach((t,i)=>{const seen=new Set();const works=t.names.map(n=>data.find(p=>p.name===n)).filter(p=>p&&!seen.has(p.id)&&seen.add(p.id));if(!works.length)return;const b=document.createElement('button');b.className='theme-card';b.type='button';const img=document.createElement('div');img.className='theme-picture';if(t.zh==='万物有时'){img.classList.add('theme-diptych');for(const [id,alt] of [[13543,'飞鸟掠过建筑'],[13579,'月亮升过楼顶']]){const image=document.createElement('img');image.src=`previous/plates/l-${id}.jpg`;image.alt=alt;image.loading='lazy';img.append(image)}}else img.style.backgroundImage=`url("archive/full/${works[0].id}.webp${assetVersion(works[0].id)}")`;const no=document.createElement('span');no.className='theme-num';no.textContent=String(i+1).padStart(2,'0')+' / WAYS OF SEEING';const title=document.createElement('h3');title.textContent=copy(t.zh,t.en);const desc=document.createElement('p');desc.textContent=copy('浏览主题精选','Explore this selection');const arrow=document.createElement('span');arrow.className='theme-arrow';arrow.textContent='↗';b.append(img,no,title,desc,arrow);b.addEventListener('click',()=>openTheme(t,works));target.append(b)})}
 function chapterLayouts(works){
   // Pair consecutive works only when their orientations and proportions are compatible.
   const layouts=works.map(()=>null);if(!works.length)return layouts;layouts[0]='hero';
