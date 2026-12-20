@@ -14,14 +14,100 @@ const assetVersions={
 '08ad067b2ab485bb5df8':'crop19',
 '9d9bb007d679067ff5ec':'original100'
 };
-const assetVersion=id=>assetVersions[id]?`?v=${assetVersions[id]}`:'';
+
+// The sequence is editorial. Every photograph keeps the aspect ratio of its finished print.
+const plates = [["a2d14121e2cfaa38927f",1920,982],["dc98b358ed96a599d89e",1920,1086],["df76d0dae4073b46c6f3",1920,1099],["bb4c5248e370e8cbcc30",1000,1500],["9dae142c58e737102567",2400,1928],["2cd2b9bc9465055f6d41",1920,1280],["f75f2919095fe3497b0a",1280,1920],["e2b95cfb36f1ede4f40d",1920,1079],["5ede230c66b702a0b8ea",1920,1280],["0aab7618a6af856b4bc7",1920,1049],["1d2e4b9b195e67b5ae88",1920,1280],["1428227f3050cba89299",1920,1322],["69c0907d1d7eb23caff1",1280,1920],["ed179413f9e82153e895",1920,1252],["cb70a7614f961ba3c9bf",1281,1920],["bd067688d98b9ea44edb",1920,1279],["74a73d5be83f4708fb5e",1920,1281],["d5ffc33b5654fdf44e04",1280,1920],["802d183cb67db16348e8",1829,1920],["b58bbfd800c977e243d5",1920,1280],["a1f0b8332be8c1b6bde8",1920,1280],["ce9fb7b57d4cfb58a510",1920,1280],["cff25c0845d4a88735fe",1920,1060],["71f559bbb524424e31d3",1280,1920],["923a6ac55ed76cd52d2a",1920,1047],["87e50d821b5f5c51cd3b",1920,1280],["bf6e22bc3bd38dcc55ef",1920,1472],["15f1ed0afe7be606e7da",1920,1153],["b53bb78f8bebfea309ae",1920,1280],["a974a99710833e9c7dc5",1506,1920],["324b33ac84c327498ae8",1920,1706],["667aebbdbe6c009bfdf0",1622,1920],["5b917013c83203b72bbd",1920,1280],["4a063a66878b5ff64cd7",1920,1588],["5c07b13c892f2d6757b2",1280,1920],["be843a60b7cb13f67f5c",1920,1477],["30dbe7dec978763936a2",1920,1068],["b99258a74534a852e518",1920,1280],["3612639a69d794f04c6c",1920,1308],["3e4548b5fdb4967ab553",1920,1233],["c9fb04cec32bd1d19cbc",1920,1362],["b0ec6b57b3e823b57879",1920,1561],["6afa2275fad9bca7fa8b",1920,1280],["d0057404437d1d9f7079",1920,1280],["9a58ef492613db718d74",1277,1920],["dfb9fd75fecf7a184904",1920,1381],["d57e672135cae01d1c04",1920,1804],["3c4d0c5863c5014f4962",1920,1280],["1cbabc188620c86729ba",1920,1525],["b3c1aaaea70fb05a0812",1920,1308],["bc865f8664de48bb705c",1920,1280],["d36ad6c64c30ff8d20ea",1920,981],["62b88e22ed8415a8375e",1920,1087],["cc0e7f551f3814b9bdff",1920,1438],["9d9bb007d679067ff5ec",1750,1053],["be9b745d2234c61a8729",1920,1279],["0e1c858aff305292e822",1920,1280],["72bff05989e9a32babed",1281,1920],["3aa181fc27fccfc84d10",1684,1920],["41a4dc26ce9cb29b79ab",1280,1920],["3df9379d35b3938e30ea",1920,1280],["a3a70d8fb5bd40066266",1281,1920],["9d4af27e21b1d080ef05",1280,1920],["dbc34d6b8569bc064a25",1920,1280],["84fc761fa65b7082e292",1920,1280],["2fa2f726647ea2221d3a",1280,1920],["af7904c7d00501a561dd",1280,1920],["93171a39b666bd80331f",1280,1920],["67442937f2ce4598e33e",1920,1731],["0849012a69093543029e",1281,1920],["da8c0c3524b2d41fb622",1169,1920],["5507a073b4c8e934bd76",1080,1920],["c9308bc8eb5433ec6411",1489,1920],["181d4e7c449bc2761bf7",1920,1080],["403700e52bfa030a0bec",1920,1202],["4fc5b0856de85acfa41c",1280,1920],["bd4309aba21ab35c4b1b",1280,1920],["86bbe5c114efa09db1cb",1920,1158],["7f43611f300136f5e7d7",1920,870],["7356722975f78a093238",1280,1920],["02c2e520c44bf73149f0",1280,1920],["3ac25e3257d23c70794a",1281,1920],["bf28e5d37a9a87e57bff",1920,921],["1dd9bbeb13a271aaaaca",1920,1280],["4c3f05a5031de40dce4f",1920,1280],["7281c682a8d488c3debb",2400,1600],["7d41049b16f8fad421b7",1920,1280],["87db11f19847cfd9b87e",1920,1280],["403f055768c3069299e3",1920,993],["119cd053f52a84a3ee15",1165,1920],["9472bd2b5ffec0ffa07f",1920,1078],["68b77d65df4ced888c97",1920,1113],["dbcd5d19e112bc11eabe",2400,1600],["ce7957c3f3a899ccb939",1920,1280],["1fef0cdd3d64d2c13785",1920,1616],["dc78a7cdd9af7b8abea5",1281,1920],["7179dc059a87c2176ce8",1920,1280],["be4a9a1f2c3c2e4583a6",1920,1280],["f90781f067fd828e95f7",1920,1079],["3002cfbd76f011a7580e",2400,1348]];
+const folios = [
+ {at:1, zh:'山谷起笔', en:'The Valley Takes Shape', note:'红土上先有了路。后来，抬起头，要从两幢楼之间找那一小块天。', english:'First, a road across the red earth. Years later I had to look between two buildings for a piece of sky.'},
+ {at:20, zh:'书架之间', en:'Between the Shelves', note:'起初，光穿过空格。后来，一排排书脊接住了它。', english:'Once the light fell through empty shelves. Now it rests on the spines of books.'},
+ {at:38, zh:'笑声入镜', en:'Within Earshot', note:'相机留不住声音。可有些照片，隔了许多年再看，还是听得见。', english:'A camera keeps no record of sound. Years later I can still hear the laughter.'},
+ {at:56, zh:'一池岁月', en:'A Pond Keeps Time', note:'我把镜头放低。楼退到水里，一只蜻蜓占了整片天空。', english:'I lowered the camera. The buildings slipped into the water and a dragonfly took the sky.'},
+ {at:84, zh:'暮色留灯', en:'The Last Windows Alight', note:'天色一点点暗下来。隔着水，我又看见了一座亮着灯的大学。', english:'As the light fades, a second campus comes to life in the water.'}
+];
+const fullSpreads = new Set([1,5,6,11,14,17,24,29,32,35,38,43,46,51,52,55,56,61,64,65,69,74,75,78,79,82,83,84,89,90,91,94,95,96,99,100]);
+const hundredTheme = {hundred:true,zh:'山谷成章',en:'A University in the Making',intro:'',introEn:''};
+const plateSizes = new Map(plates.map(([id,w,h])=>[id,[w,h]]));
+const book = $('#chapter-dialog');
+const bookTools = $('#book-tools');
+const bookIndex = $('#book-index');
+const bookLang = $('#book-language');
+let bookWorks=[],bookMarkers=[],bookObserver=0;
+function bookTitle(i){return copy(folios[i].zh,folios[i].en)}
+function markFolio(){
+ bookObserver=0;
+ if(!book.open||!book.classList.contains('book'))return;
+ let current=0;
+ bookMarkers.forEach((marker,i)=>{if(marker.getBoundingClientRect().top<=window.innerHeight*.4)current=i});
+ for(const [i,b] of [...bookIndex.children].entries())b.setAttribute('aria-current',String(i===current));
+}
+function gotoFolio(i,animate=true){
+ const h=bookMarkers[i]; if(!h)return;
+ const target=i===0?0:book.scrollTop+h.getBoundingClientRect().top-$('.chapter-bar').offsetHeight-24;
+ book.scrollTo({top:target,behavior:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+}
+book.addEventListener('scroll',()=>{if(!bookObserver&&book.classList.contains('book'))bookObserver=requestAnimationFrame(markFolio)},{passive:true});
+function prepareBook(){
+ $('#chapter-kicker').textContent=copy('李老师的十二年摄影手记  /  百幅精选','A PHOTOGRAPHIC JOURNAL BY MR LI  /  100 PHOTOGRAPHS');
+ bookLang.textContent=english?'中':'EN';bookLang.setAttribute('aria-label',english?'切换中文':'Switch to English');
+ bookIndex.replaceChildren();bookMarkers=[];
+ folios.forEach((f,i)=>{
+    const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',bookTitle(i));
+    btn.textContent=String(i+1).padStart(2,'0');const label=document.createElement('span');label.textContent=bookTitle(i);btn.append(label);
+    btn.addEventListener('click',()=>gotoFolio(i));bookIndex.append(btn)
+ });
+}
+function printBook(container,works){
+ const cards=[...container.children];let k=0;
+ folios.forEach((f,i)=>{
+  const h=document.createElement('div');h.className='book-heading';
+  const line=document.createElement('h3'),detail=document.createElement('p'),num=document.createElement('small');
+  num.textContent=String(i+1).padStart(2,'0');line.append(num,bookTitle(i));detail.textContent=copy(f.note,f.english);
+  h.append(line,detail);container.append(h);bookMarkers.push(h);
+  const end=folios[i+1]?folios[i+1].at-1:works.length;
+  while(k<end){
+   const solo=fullSpreads.has(k+1)||k+1===end||fullSpreads.has(k+2);
+   const row=document.createElement('div');row.className='book-prints'+(solo?' single':'');
+   for(let n=0;n<(solo?1:2);n++,k++){
+    const p=works[k],b=cards[k];b.style.setProperty('--ratio',p.width/p.height);
+    b.querySelector('.chapter-caption span').dataset.no=String(k+1).padStart(3,'0');
+    if(k===0)b.querySelector('img').fetchPriority='high';
+    row.append(b);
+   }
+   container.append(row);
+  }
+ });
+}
+function enterBook(){
+ if(!bookWorks.length||book.open)return;
+ openTheme(hundredTheme,bookWorks);
+}
+function handleBookLink(){
+ if(location.hash==='#hundred')enterBook();
+ else if(book.open&&book.classList.contains('book')){if(viewer.open)viewer.close();book.close()}
+}
+window.addEventListener('hashchange',handleBookLink);
+book.addEventListener('close',()=>{
+ if(book.classList.contains('book')&&location.hash==='#hundred')history.replaceState(history.state,'',location.pathname+location.search);
+ book.classList.remove('book');bookTools.hidden=true;bookMarkers=[];
+});
+bookLang.addEventListener('click',()=>{
+ const item=[...book.querySelectorAll('.chapter-image')].find(b=>b.getBoundingClientRect().bottom>innerHeight*.35);
+ const order=bookWorks.findIndex(p=>item?.querySelector('img')?.src.includes(p.id));
+ const top=item?.getBoundingClientRect().top;
+ english=!english;language();openTheme(hundredTheme,bookWorks);
+ if(order>=0){const el=book.querySelectorAll('.chapter-image')[order];book.scrollTop+=el.getBoundingClientRect().top-top}
+ bookLang.focus({preventScroll:true});markFolio();
+});
+
+
+const assetVersion=id=>plateSizes.has(id)?'?v=hundred1':assetVersions[id]?`?v=${assetVersions[id]}`:'';
 const languageKey='cuhksz-exhibition-language';
 function initialEnglish(){const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='zh')return q==='en';try{return localStorage.getItem(languageKey)==='en'}catch{return false}}
 function rememberLanguage(isEnglish){const value=isEnglish?'en':'zh';try{localStorage.setItem(languageKey,value)}catch{}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',value);history.replaceState(history.state,'',u)}}catch{}}
 function setLanguageLinks(isEnglish){document.querySelectorAll('a[data-language-link]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',isEnglish?'en':'zh');a.href=u.href})}
 let data=[],filtered=[],viewing=[],shown=0,start=0,position=0,english=initialEnglish(),lastFocus=null;const batch=48;let pageInputDirty=false;
 const copy=(zh,en)=>english?en:zh;
-document.addEventListener('exhibition:open-work',e=>{const i=data.findIndex(p=>p.id===e.detail?.id);if(i<0||viewer.open)return;lastFocus=document.activeElement;viewing=data;showPhoto(i);viewer.showModal();document.body.style.overflow='hidden'});
+document.addEventListener('exhibition:open-work',e=>{const works=Array.isArray(e.detail?.ids)?e.detail.ids.map(id=>data.find(p=>p.id===id)).filter(Boolean):data;const i=works.findIndex(p=>p.id===e.detail?.id);if(i<0||viewer.open)return;lastFocus=document.activeElement;viewing=works;showPhoto(i);viewer.showModal();document.body.style.overflow='hidden'});
 let archiveLoadFailed=false;
 function showArchiveError(){const status=$('#status');status.replaceChildren();const message=document.createElement('span');message.textContent=location.protocol==='file:'?copy('作品清单暂时无法加载，请通过本地网页服务器打开。','The archive could not be loaded. Open the site using a local web server.'):copy('作品清单暂时无法加载，请检查网络后重试。','The archive could not be loaded. Check your connection and try again.');const retry=document.createElement('button');retry.type='button';retry.className='archive-retry';retry.textContent=copy('重新加载','Reload');retry.addEventListener('click',()=>location.reload());status.append(message,document.createTextNode(' '),retry)}
 const shortIds=new Map();
@@ -67,7 +153,7 @@ function currentGroup(){return Math.max(1,Math.ceil(shown/batch))}
 function refreshResult(){const pages=Math.max(1,Math.ceil(filtered.length/batch)),current=currentGroup();$('#result').textContent=copy(`显示 ${filtered.length?start+1:0}–${shown} / ${filtered.length} 幅`,`Showing ${filtered.length?start+1:0}–${shown} of ${filtered.length}`);more.hidden=autoAvailable||shown>=filtered.length;scheduleArchiveObservation();$('#page-number').max=pages;if(!pageInputDirty)$('#page-number').value=current;$('#page-total').textContent=copy(`/ ${pages} 组（每组 ${batch} 幅）`,`of ${pages} ${pages===1?'group':'groups'} (${batch} per group)`);$('#page-prev').disabled=current<=1;$('#page-next').disabled=current>=pages;$('#page-go').disabled=!filtered.length;$('#page-number').disabled=!filtered.length}
 function goPage(n){pageInputDirty=false;const pages=Math.max(1,Math.ceil(filtered.length/batch));n=Math.max(1,Math.min(pages,Number.isFinite(n)?Math.floor(n):1));start=(n-1)*batch;shown=start;grid.replaceChildren();$('#archive').scrollIntoView({behavior:'instant'});renderMore();}
 function renderMore(){const chunk=filtered.slice(shown,shown+batch);const fragment=document.createDocumentFragment();for(const item of chunk){const button=document.createElement('button');button.className='card';button.type='button';button.setAttribute('aria-label',titleFor(item)+(item.year?' · '+item.year:''));const frame=document.createElement('div');frame.className='card-image';const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt='';img.src=`archive/thumb/${item.id}.webp${assetVersion(item.id)}`;frame.append(img);const meta=document.createElement('div');meta.className='card-meta';const name=document.createElement('span');name.className='card-name';name.textContent=titleFor(item);const y=document.createElement('span');y.textContent=item.year||'—';meta.append(name,y);button.append(frame,meta);button.addEventListener('click',()=>{lastFocus=button;viewing=filtered;showPhoto(viewing.indexOf(item));viewer.showModal();document.body.style.overflow='hidden'});fragment.append(button)}grid.append(fragment);shown+=chunk.length;refreshResult()}
-const featuredIds=["dbcd5d19e112bc11eabe","cc0e7f551f3814b9bdff","8304ad8e79c1e0cc5179","1d2e4b9b195e67b5ae88","7281c682a8d488c3debb","ed179413f9e82153e895","2fa2f726647ea2221d3a","9d9bb007d679067ff5ec","403700e52bfa030a0bec","b9c159dfc930bbf7dd5c","bd067688d98b9ea44edb","02c2e520c44bf73149f0","74a73d5be83f4708fb5e","3a25aef83da4444a2409","dc78a7cdd9af7b8abea5","67442937f2ce4598e33e","5b157ba62181032ebf66","f1f0072d38b8d368513f"];
+const featuredIds=["7281c682a8d488c3debb","4c3f05a5031de40dce4f","4a063a66878b5ff64cd7","ed179413f9e82153e895","87db11f19847cfd9b87e","5b917013c83203b72bbd","403f055768c3069299e3","1dd9bbeb13a271aaaaca","6afa2275fad9bca7fa8b","ce7957c3f3a899ccb939","bf6e22bc3bd38dcc55ef","1428227f3050cba89299","5ede230c66b702a0b8ea","0e1c858aff305292e822","9dae142c58e737102567","7d41049b16f8fad421b7","bf28e5d37a9a87e57bff","b0ec6b57b3e823b57879","2cd2b9bc9465055f6d41","bc865f8664de48bb705c","7f43611f300136f5e7d7","403700e52bfa030a0bec","bd067688d98b9ea44edb","93171a39b666bd80331f","4fc5b0856de85acfa41c","be9b745d2234c61a8729"];
 function filter(){pageInputDirty=false;const y=year.value,raw=query.value.trim().toLocaleLowerCase(),copied=raw.match(/^(?:id\s+|no\.\s*)([a-f0-9]{8,20})/),q=copied?copied[1]:raw;filtered=data.filter(p=>(y==='all'||(y==='unknown'?!p.year:String(p.year)===y))&&(!q||p.id.toLocaleLowerCase().includes(q)||p.name.toLocaleLowerCase().includes(q)||([...(titles[p.name]||[]),...(editorialTitles[p.id]||[])]).some(t=>t.toLocaleLowerCase().includes(q))));if(y==='all'&&!q){const rank=new Map(featuredIds.map((id,i)=>[id,i]));const priority=[2019,2020,2021];const yearRank=p=>{const n=Number(p.year);if(!p.year||!Number.isFinite(n))return Infinity;const i=priority.indexOf(n);return i<0?n+3:i};filtered.sort((a,b)=>yearRank(a)-yearRank(b)||(rank.get(a.id)??9999)-(rank.get(b.id)??9999))}$('#archive-order').hidden=(y!=='all'||!!q);grid.replaceChildren();shown=0;start=0;renderMore();$('#status').textContent=filtered.length?'':copy('没有找到符合条件的作品。','No photographs match your search.')}
 function showPhoto(i){if(!viewing.length)return;viewer.querySelector('.viewer-manual-copy')?.remove();position=(i+viewing.length)%viewing.length;const p=viewing[position];$('#view-panorama').hidden=p.id!=='a3d3f69c04f74c8df39d';$('#full').src=`archive/full/${p.id}.webp${assetVersion(p.id)}`;$('#full').alt=titleFor(p)+(p.year?' · '+p.year:'');$('#copy-ref').textContent=copy('复制编号与文件名','Copy ID and filename');$('#viewer-name').textContent=titleFor(p);const description=descriptions[p.id];$('#viewer-description').hidden=!description;$('#viewer-description').textContent=description?description[english?1:0]:'';$('#viewer-file').textContent=copy('文件名：','Filename: ')+p.name;$('#viewer-id').textContent='ID  '+p.id;$('#viewer-year').textContent=p.year||copy('年份待核实','Year unverified');$('#viewer-count').textContent=`${String(position+1).padStart(4,'0')} / ${String(viewing.length).padStart(4,'0')}`}
 function addSlides(){
@@ -702,15 +788,15 @@ const themes=[
     "introEn": "From the contours of the valley to buildings reflected at dusk, follow the light through campus.",
     "names": [
       "2017.9.8港中大深圳建筑 (35 - 54).jpg",
-      "2016.5.15港中大 全景 (13 - 38).jpg",
+      "2016.12.8港中大航拍 (92 - 100).jpg",
       "2017.12.8港中大 地拍航拍 夜 (35 - 62).jpg",
       "1K1A9406.jpg",
-      "2021.2.3港中大 建筑随拍 (44 - 77).jpg",
+      "PANO0015.jpg",
       "2019.12.8港中大建筑 夕阳  (105 - 167).jpg",
       "2019.12.8港中大建筑 夕阳  (143 - 167).jpg",
       "2015.1.16香港中文大学（深圳）  (3 - 26).jpg",
-      "2017.12.8港中大 图书馆 (3 - 28).jpg",
-      "IMG_7242.jpg"
+      "2017.12.8港中大 图书馆 (5 - 28).jpg",
+      "华师附1-3-25.jpg"
     ]
   },
   {
@@ -763,10 +849,12 @@ const themes=[
     "names": [
       "2016.11.19港中大首届毕业典礼 (132 - 216).jpg",
       "2015.1.16香港中文大学（深圳）  (4 - 26).jpg",
-      "2019.10.1港中大升国旗 (24 - 101).jpg",
+      "DSC07413.jpg",
       "2016.11.19港中大首届毕业典礼 (151 - 216).jpg",
       "2018.3.11港中大（深圳）学生群像 (209 - 321).jpg",
-      "DSC02453.jpg"
+      "DSC02453.jpg",
+      "DSC02849.jpg",
+      "2019.12.7港中大图书馆 (139 - 140).jpg"
     ]
   }
 ];
@@ -786,7 +874,7 @@ function openTheme(t,works){
   const dialog=$('#chapter-dialog');
   $('#chapter-kicker').textContent=copy('PHOTOGRAPHIC NOTES / 观看路径','PHOTOGRAPHIC NOTES / WAYS OF SEEING');
   $('#chapter-title').textContent=copy(t.zh,t.en);$('#chapter-intro').textContent=copy(t.intro,t.introEn);
-  const container=$('#chapter-images');container.replaceChildren();const layouts=chapterLayouts(works);
+  dialog.classList.toggle("book",!!t.hundred);bookTools.hidden=!t.hundred;if(t.hundred)prepareBook();const container=$('#chapter-images');container.replaceChildren();const layouts=chapterLayouts(works);
   works.forEach((p,i)=>{
     const b=document.createElement('button');b.type='button';b.className='chapter-image chapter-image--'+layouts[i];
     const im=document.createElement('img');im.src=`archive/full/${p.id}.webp${assetVersion(p.id)}`;im.alt='';im.loading=i?'lazy':'eager';im.decoding='async';
@@ -797,13 +885,13 @@ function openTheme(t,works){
     b.setAttribute('aria-label',titleFor(p)+' · '+date.textContent+copy('，查看大图',' — view photograph'));
     b.append(im,caption);b.addEventListener('click',()=>{lastFocus=b;viewing=works;showPhoto(i);viewer.showModal();document.body.style.overflow='hidden'});container.append(b)
   });
-  dialog.showModal();dialog.scrollTop=0;
+  if(t.hundred)printBook(container,works);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;if(t.hundred)markFolio();
 }
 // Round 129: bilingual titles reviewed against the photographs.
 Object.assign(editorialTitles,{"816b640b98ba9e93983a":["一花浮叶间","A Flower among Floating Leaves"],"667aebbdbe6c009bfdf0":["转角的台阶","On the Turning Stair"],"547a369898a25d3d425b":["木格上的字","Words on the Wooden Screen"],"0352eebd2ac7bde0304f":["绿枝与立面","Green Branches against the Facade"],"7a3d9724ad5592edcadc":["楼间入口","An Entrance between Buildings"],"9eb1766656322780ce56":["框住的庭院","A Courtyard in the Frame"],"a3a70d8fb5bd40066266":["一簇黄色的小花","A Cluster of Yellow Flowers"],"96f4e2aa8efa1aea40e7":["枝头的粉玫瑰","A Pink Rose in Bloom"],"6d36f89d83d39fc4d04c":["楼下见园","A Garden beneath the Building"],"1751e427093157d905dc":["枝叶下的路","A Path beneath the Branches"],"09d640ba4442b47c599c":["交错的色带","Bands of Colour"],"f50e8953536aa512755f":["红墙的节奏","Rhythm in a Red Wall"],"622f7618a65f5297504a":["树梢后面的白楼","White Buildings beyond the Trees"],"34dad3179f7d0f74cd1e":["树长在平台之间","Trees between Terraces"],"8b72361a58d8583446e4":["水边的树影","A Tree Reflected at the Water’s Edge"],"da716fb1b7b88dd9d6f2":["俯瞰林间楼群","Buildings among Trees, Seen from Above"],"02239f3c3ae91d48a7bd":["楼宇、山与远城","Buildings, Hills and the City Beyond"],"b6dac913b199d72be23e":["屋顶与天际线","Rooftops and the Skyline"],"d98279805098c13d9d05":["楼群相望","Buildings across the Green"],"7506db31aa32b9fa80fd":["向城市望去","A View towards the City"],"c44a2e781e06c67c3dab":["道路通向城中","A Road Leading into the City"],"309ff557d61ab852bb30":["檐下的跑道","The Track beneath the Roof"],"0851e72b60b8d3c56824":["草地与长楼","Lawn beside the Long Building"],"a63cd96a8f4831174c59":["球场上的人","On the Indoor Courts"],"de200ba29aade8ce34c0":["乒乓球台旁","Beside the Table Tennis Tables"],"df534f7a6b335a1b91b1":["云下的塔楼","A Tower beneath the Clouds"],"a1d52c09cdd0a9b9416a":["跑道边的色块","Planes of Colour beside the Track"],"7b3e07749b8072985c16":["高处的操场","The Playing Field from Above"],"84d3424d153165d791c0":["路网与楼群","Roads and Buildings from Above"],"e55a5d46a5554d3f723c":["山林与楼宇之间","Between Woodland and Buildings"],"bd490e705f4418019f26":["山谷里的校园","A Campus in the Valley"],"d3288dd2692cabea8d77":["山边的场馆","Fields and Buildings by the Hills"],"5db388aee26c9e315957":["水面上的叶","Leaves above the Water"],"ea0bc7914f72e4bc98da":["枝头小憩","A Bird Resting on a Branch"],"e119143174703052c208":["月在楼旁","The Moon beside the Building"],"88eb22d6bc5038cd14ab":["从门廊走来","Walking through the Gateway"],"77c16e7e2b5096075132":["花树下同行","Walking beneath the Flowers"],"8597c93e5be690f0f334":["广场上的同行","Together across the Square"],"261b00c62c3ce2c9ae77":["路上两人","Two People on the Path"],"7e752c6bfbe1c553eebe":["穿过廊下","Across the Covered Walkway"],"df35cf68b4cb39318946":["廊下的行人","Figures beneath the Columns"],"f87edd72798f0e2279f6":["林荫路上的身影","A Figure on the Tree-lined Path"],"cea5cfbbdc85887d905c":["倒映的身影","A Figure in Reflection"],"c8ade5d59e2cdbda4049":["书房一隅","A Corner among Books"],"ae7c257a40da7a3c5073":["楼梯下的空间","Beneath the Staircase"],"f75f2919095fe3497b0a":["一朵云与栏杆","A Cloud above the Railing"],"79e5b3ae94225e4531fd":["窗前的座位","Seats by the Window"],"85e07b663ebf19833071":["框中的楼梯","A Staircase within a Frame"],"480665525bf6302b78c4":["书架之间","Between the Bookshelves"],"5741afa8ca8a162eb384":["落在墙上的影","Shadows across the Wall"],"b0ee5751621b6be5bcff":["水面上的枯叶","A Dry Leaf above the Water"],"264d3388228b0bcf7672":["荷叶上的一滴水","A Drop on a Lotus Leaf"],"9f1c1dce9683ba92ff8b":["层层书墙","Curves of Books"],"67fb3d0af8fdfb465aea":["楼梯与书墙","Stairs beside the Wall of Books"],"6372f7b9ddffbec9af37":["从高处看书墙","A Wall of Books from Above"],"14a9afe90e8d6a4ca941":["书架旁的楼梯","Stairs beside the Shelves"],"3197c771f1c120c5f76c":["书架尽头的光","Light at the End of the Shelves"],"26803af6c3a289b62357":["窗边长桌","Long Tables by the Windows"],"b1fb3f5b7fdab30a8690":["书墙前的长桌","Long Tables before the Books"]});
 // Round 135: titles based on visual review of the remaining archive works.
 Object.assign(editorialTitles,{"427a649b7b4587c313f3":["环映霞光","A Campus in the Round: Evening Light"],"92a80ae08307447df573":["环映天光","A Campus in the Round: Daylight"],"cb61b490121e7b8071f7":["夜色里的楼与水","Buildings and Water after Dark"],"cbb5b0dc48e425c6fa35":["掌声之间","A Moment of Applause"],"b0fa0d1b3cc1a79fa3b7":["花前相聚","Gathered among Flowers"],"089485737daa95a76aec":["从校名前走来","Walking from the University Sign"],"0f9d7b71f4febc897a04":["走过与停留","Passing By, Staying Awhile"],"5a19249a8793584f05d2":["校名墙前的交谈","Conversation by the University Sign"],"e6a02f6361c19bc41907":["草地上的相聚","Together on the Lawn"],"cce45575a8c9611eaf4d":["镜头前的笑容","A Smile for the Camera"],"04a942c29afb92fca7f6":["草地上的谈笑","Laughter on the Grass"],"c9fb04cec32bd1d19cbc":["转向彼此","Turning towards One Another"],"a089c5e0720c8fcea103":["共读一页","Sharing a Page"],"c3ff930e6105cc039f48":["奔向镜头","Running towards the Camera"],"66c58c440a1935bb46e1":["花丛前的合影","Together before the Flowers"],"147b8dfe7ec79b2aa0fc":["校名石前的毕业照","Graduation by the University Stone"],"a0947794c1219a9647eb":["背景墙前的合影","A Group before the Backdrop"],"90d227f30d8566129f78":["毕业时分，坐在一起","Seated Together at Graduation"],"f6f7627bb91a44f4c1e9":["书墙前的座椅","Seats before a Wall of Books"],"97e28ef83fd0f24f0328":["开阔的阅览空间","An Open Reading Room"],"fdc57d57cf8343eec2c8":["书馆一隅","A Corner of the Library"],"eefe40d6204748a68607":["书墙下的座椅","Beneath the Wall of Books"],"38159f032f4ad4493603":["沿着书架望去","Along the Bookshelves"],"2cd67c1e732112126636":["光落在阅览区","Daylight across the Reading Room"],"8362fd6d7e46c26cf507":["窗边的长桌","Long Tables by the Windows"],"3ae8220a917422e0d98c":["书架之间","Between the Shelves"],"d3dd974afa522169e71d":["一室书香","A Room of Books"],"a1f0b8332be8c1b6bde8":["书墙与转折的楼梯","A Staircase among the Books"],"86a9144c1a40756eb9f2":["跃入晴空","A Leap beneath the Sky"],"47504e65ba06842c2da8":["走下台阶","Descending the Steps"],"ac6856819fcfee00e74f":["台阶上的屏幕","A Screen on the Steps"],"5551b02876232a6b6126":["长桌边的讨论","A Conversation at the Long Table"],"e12dfcbc51cad4895c1b":["书架前的合影","Together before the Bookshelves"],"3487d23f66815543f40d":["书页与光","Pages in the Light"],"ea9807cedf11ffe00d11":["运动间隙的笑容","A Smile between Exercises"],"6e585a06194f05c2844e":["伸展","Stretching Out"],"3970b3ca89ee68d325be":["球与身体的平衡","Balancing with the Ball"],"bc865f8664de48bb705c":["运动之后的交谈","A Conversation after Exercise"],"9b4dd614c81f07decf48":["坐下来聊聊","Sitting Down Together"],"d8bb2709ea1d3ee439d4":["书架前的一隅","A Quiet Place by the Shelves"],"e30f59ba1208f6c73443":["楼前合影","A Group before the Building"],"77df9a9a76f2ac24af58":["水边新绿","New Green by the Water"],"c3fb4fc7c04eef8eb629":["倒影里的栏杆","A Railing in Reflection"],"f9dd23708ae0d716677d":["台阶前的毕业时刻","A Graduation Moment on the Steps"],"e168a27528f4a62827fc":["树荫里的合影","Together beneath the Trees"],"2c823a057a1d4e3d083d":["亭中一人","Within the Pavilion"],"588ab026390a49d11bd4":["亭与身影","A Figure in the Pavilion"],"5268ef74b2944310c84f":["书架间的目光","A Glance between Bookshelves"],"29bd417a8847639b0ce9":["倚书而立","Standing among the Books"],"cc4e74cebea24c8eec37":["书架旁的阅读","Reading beside the Shelves"],"c2366305781e6614a828":["水边的身影","A Figure by the Water"],"1e6389fb43506243248a":["水边合影","Together by the Water"],"def7d845ee21949d33c5":["荷茎的纹理","The Texture of Lotus Stems"],"0f7415a4b73acf4988f1":["暗处含苞","A Bud in the Half-Light"],"56166544fcbd66538fb7":["暗色里的荷花","A Lotus in the Dark"],"76e88198a886553d36f1":["一叶承珠","Water Beads on a Leaf"],"2f985efa586198e7dcc2":["叶上一汪","Water Held by a Leaf"],"928b535cf290a7bdaeab":["荷叶与水痕","Water Marks on a Lotus Leaf"],"a8cbff16f62465047c26":["聚散的水珠","Droplets Gathered and Apart"],"5d8bdaa7008911a29eb6":["一滴水的轮廓","The Outline of a Drop"],"baf1694d1e0768a89398":["水珠的弧光","A Curve of Light in a Drop"],"7c1d990da979b574b154":["三滴水","Three Drops of Water"],"bd972256190870d1f7a2":["荷苞初立","A Lotus Bud Stands"],"7845698d7c794165388c":["叶间点点","Drops across a Leaf"],"eb7ed38e89d40a04b3a2":["长桌上的灯光","Light over the Reading Tables"],"ad0e20a24406444cf07e":["灯下的阅读","Reading beneath the Lamp"],"ac953729b69737962d6a":["书架间的阅读","Reading beyond the Shelves"],"9ee2490ba4160b774889":["阅览桌前","At the Reading Table"]});
-fetch('archive/manifest.json?v='+encodeURIComponent(scriptVersion)).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(list=>{if(!Array.isArray(list))throw Error('Invalid manifest');data=list;buildShortIds(data);$('#total').textContent=data.length.toLocaleString();const years=[...new Set(data.map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);for(const y of years){let o=document.createElement('option');o.value=y;o.textContent=y;year.append(o);const button=document.createElement('button');button.className='year-link';button.type='button';const label=document.createElement('strong');label.textContent=y;const number=document.createElement('span');number.textContent=String(data.filter(x=>x.year===y).length).padStart(3,'0')+' / PHOTOGRAPHS';button.append(label,number);button.addEventListener('click',()=>{year.value=y;query.value='';filter();$('#archive').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});$('#year-links').append(button)}if(data.some(p=>!p.year)){const o=document.createElement('option');o.value='unknown';o.textContent=copy('年份待核实','Year unverified');year.append(o)}addSlides();buildThemes();filter();window.initImmersionSections?.(data,{mount:'#immersion-mount',titleFor})}).catch(err=>{archiveLoadFailed=true;showArchiveError();more.hidden=true;console.error(err)});
+fetch('archive/manifest.json?v='+encodeURIComponent(scriptVersion)).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(list=>{if(!Array.isArray(list))throw Error('Invalid manifest');data=list;for(const p of data)if(plateSizes.has(p.id))[p.width,p.height]=plateSizes.get(p.id);bookWorks=plates.map(([id])=>data.find(p=>p.id===id)).filter(Boolean);buildShortIds(data);$('#total').textContent=data.length.toLocaleString();const years=[...new Set(data.map(x=>x.year).filter(Boolean))].sort((a,b)=>a-b);for(const y of years){let o=document.createElement('option');o.value=y;o.textContent=y;year.append(o);const button=document.createElement('button');button.className='year-link';button.type='button';const label=document.createElement('strong');label.textContent=y;const number=document.createElement('span');number.textContent=String(data.filter(x=>x.year===y).length).padStart(3,'0')+' / PHOTOGRAPHS';button.append(label,number);button.addEventListener('click',()=>{year.value=y;query.value='';filter();$('#archive').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});$('#year-links').append(button)}if(data.some(p=>!p.year)){const o=document.createElement('option');o.value='unknown';o.textContent=copy('年份待核实','Year unverified');year.append(o)}addSlides();buildThemes();filter();window.initImmersionSections?.(data,{mount:'#immersion-mount',titleFor});handleBookLink()}).catch(err=>{archiveLoadFailed=true;showArchiveError();more.hidden=true;console.error(err)});
 $('#page-prev').addEventListener('click',()=>goPage(currentGroup()-1));$('#page-next').addEventListener('click',()=>goPage(currentGroup()+1));$('#page-go').addEventListener('click',()=>goPage(Number($('#page-number').value)));$('#page-number').addEventListener('input',()=>{pageInputDirty=true});$('#page-number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goPage(Number(e.currentTarget.value))}});
 $('#copy-ref').addEventListener('click',async()=>{const p=viewing[position];if(!p)return;const v='ID '+p.id+'\n'+p.name;try{await navigator.clipboard.writeText(v);viewer.querySelector('.viewer-manual-copy')?.remove();$('#copy-ref').textContent=copy('已复制','Copied')}catch(e){let el=viewer.querySelector('.viewer-manual-copy');if(!el){el=document.createElement('textarea');el.className='viewer-manual-copy';el.readOnly=true;el.setAttribute('aria-label','作品编号和文件名 / Photograph ID and filename');$('.viewer-details').append(el)}el.value=v;el.focus();el.select();$('#copy-ref').textContent=copy('请复制选中文字','Copy the selected text')}});$('#chapter-close').addEventListener('click',()=>$('#chapter-dialog').close());$('#chapter-archive').addEventListener('click',()=>$('#chapter-dialog').close());year.addEventListener('change',filter);query.addEventListener('input',filter);more.addEventListener('click',renderMore);$('#language').addEventListener('click',()=>{english=!english;language()});$('#close').addEventListener('click',()=>viewer.close());$('#prev').addEventListener('click',()=>showPhoto(position-1));$('#next').addEventListener('click',()=>showPhoto(position+1));viewer.addEventListener('close',()=>{document.body.style.overflow='';if(lastFocus)lastFocus.focus()});viewer.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;if(e.key==='ArrowLeft')showPhoto(position-1);if(e.key==='ArrowRight')showPhoto(position+1)});
 language();
