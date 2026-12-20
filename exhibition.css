@@ -75,3 +75,14 @@ dialog#viewer[open] .viewer-image img{min-width:0;min-height:0;max-height:calc(1
 @media(max-width:800px){nav .version-nav a:first-child{display:inline}}
 @media(max-width:430px){header{flex-wrap:wrap}nav{width:100%;justify-content:space-between;font-size:10px}nav a[href='#themes'],nav a[href='#archive'],nav a[href^='personal/']{display:inline}}
 .theme-card .theme-diptych{grid-template-columns:40fr 60fr}.theme-diptych img{object-fit:cover}
+
+/* Keep the two lines of the English title together on narrow screens. */
+html:lang(en) .hero-content .eyebrow { letter-spacing: .14em; }
+html:lang(en) .hero-sub { letter-spacing: .04em; text-wrap: balance; }
+@media (max-width: 500px) {
+  html:lang(en) h1 { font-size: min(60px, 12.75vw); line-height: 1; }
+  html:lang(en) .hero-content .eyebrow { font-size: clamp(10px, 3vw, 12px); }
+  html:lang(en) .hero-sub { font-size: clamp(16px, 4.6vw, 18px); line-height: 1.4; }
+  html:lang(en) header nav { gap: 6px 8px; justify-content: space-between; }
+  html:lang(en) #language { margin-left: auto; }
+}
